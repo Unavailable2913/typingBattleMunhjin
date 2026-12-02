@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1026">
+  <title>Кирилл Бэттл — Шивдэг баатартай</title>
+  <style>
+    :root {
+      --ink: #eef3ff;
+      --muted: #aab5d1;
+      --panel: rgba(18, 27, 62, .92);
+      --panel-strong: #171f43;
+      --cyan: #66dcff;
+      --lime: #a8ed63;
+      --pink: #ff7eb6;
+      --orange: #ffb44a;
+      --danger: #ff5d78;
+      --border: rgba(150, 174, 231, .17);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 115%, rgba(65, 101, 210, .42), transparent 36rem),
+        linear-gradient(180deg, #080b1b 0%, #11183a 62%, #080b1b 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, transparent 4%, black 45%, transparent 100%);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 580px;
+      isolation: isolate;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 20;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px clamp(16px, 3vw, 44px);
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 11, 29, .72);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #80a1ff;
+      border-radius: 14px;
+      color: #10162f;
+      background: linear-gradient(135deg, #87e3ff, #7f91ff);
+      box-shadow: 0 8px 22px rgba(95, 158, 255, .24);
+      transform: rotate(-4deg);
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--ink);
+      background: rgba(255,255,255,.055);
+    }
+
+    .icon-button:hover { background: rgba(255,255,255,.11); }
+
+    .screen {
+      display: none;
+      position: absolute;
+      inset: 74px 0 0;
+    }
+
+    .screen.active { display: block; }
+
+    /* Start screen */
+    .menu-screen {
+      overflow: auto;
+      background:
+        radial-gradient(circle at 50% 90%, rgba(103, 137, 255, .16), transparent 25rem),
+        linear-gradient(180deg, transparent, rgba(7, 10, 26, .58));
+    }
+
+    .menu-wrap {
+      width: min(1040px, calc(100% - 32px));
+      min-height: calc(100vh - 74px);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 30px;
+      padding: 40px 0;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--lime);
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .hero-kicker::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 16px var(--lime);
+    }
+
+    h1 {
+      max-width: 670px;
+      margin: 0;
+      font-size: clamp(44px, 7vw, 82px);
+      line-height: .96;
+      letter-spacing: -.065em;
+    }
+
+    h1 span {
+      color: transparent;
+      background: linear-gradient(100deg, #79ddff 10%, #9fbbff 52%, #d58cff);
+      background-clip: text;
+    }
+
+    .hero-copy {
+      max-width: 550px;
+      margin: 20px 0 26px;
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.65;
+    }
+
+    .level-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .level-chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .level-chip.selected {
+      border-color: rgba(102,220,255,.48);
+      color: #dff7ff;
+      background: rgba(102,220,255,.12);
+    }
+
+    .level-chip.locked { opacity: .55; }
+
+    .start-button {
+      min-width: 220px;
+      height: 58px;
+      border: 0;
+      border-radius: 16px;
+      color: #10172e;
+      background: linear-gradient(135deg, #72ddff, #a8ed63);
+      font-weight: 950;
+      font-size: 17px;
+      box-shadow: 0 14px 38px rgba(114, 221, 255, .24);
+      transition: transform .16s, box-shadow .16s;
+    }
+
+    .start-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px rgba(114, 221, 255, .31);
+    }
+
+    .battle-preview {
+      position: relative;
+      min-height: 440px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background:
+        linear-gradient(180deg, rgba(29, 39, 82, .7), rgba(10, 14, 35, .9)),
+        repeating-linear-gradient(90deg, transparent 0 54px, rgba(151,173,236,.04) 55px);
+      box-shadow: 0 30px 80px rgba(0,0,0,.24);
+      overflow: hidden;
+    }
+
+    .preview-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 12% 18%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 24%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 68% 57%, #bdecff 0 1px, transparent 2px),
+        radial-gradient(circle at 25% 64%, #fff 0 1px, transparent 2px);
+    }
+
+    .preview-enemy {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255,126,182,.8);
+      border-radius: 24px;
+      color: #fff;
+      background: linear-gradient(135deg, #5b397e, #a34888);
+      box-shadow: 0 14px 30px rgba(255,126,182,.24), inset 0 0 22px rgba(255,255,255,.09);
+      font-weight: 900;
+      font-size: 14px;
+      animation: previewFloat 3s ease-in-out infinite;
+    }
+
+    .preview-enemy::before, .preview-enemy::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #d5a4dc;
+      border-radius: 50%;
+      background: #4e315f;
+    }
+    .preview-enemy::before { left: 6px; }
+    .preview-enemy::after { right: 6px; }
+
+    .preview-enemy.one { left: 12%; top: 18%; }
+    .preview-enemy.two { right: 14%; top: 34%; animation-delay: -.9s; }
+    .preview-enemy.three { left: 23%; top: 52%; animation-delay: -1.7s; }
+
+    @keyframes previewFloat {
+      50% { transform: translateY(12px) rotate(3deg); }
+    }
+
+    .preview-player {
+      position: absolute;
+      left: 50%;
+      bottom: 26px;
+      width: 94px;
+      height: 74px;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 14px 14px;
+      background: linear-gradient(135deg, #70deff, #7083ff);
+      clip-path: polygon(20% 100%, 30% 42%, 42% 42%, 50% 0, 58% 42%, 70% 42%, 80% 100%);
+      filter: drop-shadow(0 12px 18px rgba(99,180,255,.28));
+    }
+
+    .preview-beam {
+      position: absolute;
+      left: 50%;
+      bottom: 96px;
+      width: 4px;
+      height: 190px;
+      transform: translateX(-50%);
+      background: linear-gradient(to top, var(--cyan), transparent);
+      box-shadow: 0 0 16px var(--cyan);
+      opacity: .65;
+    }
+
+    /* Game */
+    .game-screen {
+      background:
+        radial-gradient(circle at 50% 120%, rgba(86, 119, 220, .34), transparent 28rem),
+        linear-gradient(180deg, #080b1d, #11183a);
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 30;
+      top: 18px;
+      left: 50%;
+      width: min(760px, calc(100% - 32px));
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 14px;
+      background: rgba(14, 21, 49, .86);
+      backdrop-filter: blur(10px);
+    }
+
+    .hud-card.right { justify-content: flex-end; text-align: right; }
+    .hud-label { color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .hud-value { margin-top: 2px; font-size: 21px; font-weight: 950; }
+
+    .level-badge {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(168,237,99,.45);
+      border-radius: 50%;
+      background: #17213f;
+      box-shadow: 0 8px 26px rgba(168,237,99,.12);
+    }
+
+    .level-badge strong { color: var(--lime); font-size: 20px; }
+
+    .game-field {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .game-field::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 92px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(102,220,255,.3), transparent);
+    }
+
+    .enemy {
+      position: absolute;
+      z-index: 8;
+      min-width: 92px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 126, 182, .78);
+      border-radius: 50% 50% 42% 42%;
+      color: #fff;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), transparent 12px),
+        linear-gradient(135deg, #59386f, #9d477f);
+      box-shadow: 0 16px 32px rgba(255, 94, 163, .18), inset 0 0 24px rgba(255,255,255,.08);
+      font-size: 18px;
+      font-weight: 950;
+      text-align: center;
+      white-space: nowrap;
+      transition: filter .12s;
+    }
+
+    .enemy::before, .enemy::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      width: 24px;
+      height: 24px;
+      border: 2px solid rgba(255, 196, 231, .9);
+      border-radius: 50% 50% 45% 45%;
+      background: #55406b;
+    }
+    .enemy::before { left: 10px; }
+    .enemy::after { right: 10px; }
+
+    .enemy.targeted {
+      border-color: var(--cyan);
+      filter: brightness(1.16);
+      box-shadow: 0 0 26px rgba(102,220,255,.32);
+    }
+
+    .enemy.hit {
+      animation: enemyHit .22s ease-out forwards;
+    }
+
+    @keyframes enemyHit {
+      40% { transform: translate(-50%, -50%) scale(1.22); filter: brightness(2); }
+      100% { transform: translate(-50%, -50%) scale(.1) rotate(20deg); opacity: 0; }
+    }
+
+    .laser {
+      position: absolute;
+      z-index: 7;
+      left: 50%;
+      bottom: 93px;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 12px 4px var(--cyan);
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    .ship {
+      position: absolute;
+      z-index: 12;
+      left: 50%;
+      bottom: 20px;
+      width: 104px;
+      height: 76px;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 12px 12px;
+      background: linear-gradient(135deg, #7fe8ff 0%, #748cff 52%, #51469f 100%);
+      clip-path: polygon(18% 100%, 28% 48%, 42% 48%, 50% 0, 58% 48%, 72% 48%, 82% 100%);
+      filter: drop-shadow(0 14px 18px rgba(95,175,255,.34));
+    }
+
+    .ship::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 24px;
+      height: 34px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #a8ed63;
+      filter: blur(7px);
+      animation: engine .18s alternate infinite;
+    }
+
+    @keyframes engine { to { height: 22px; opacity: .72; } }
+
+    .type-dock {
+      position: absolute;
+      z-index: 40;
+      left: 50%;
+      bottom: 24px;
+      width: min(560px, calc(100% - 32px));
+      transform: translateX(-50%);
+    }
+
+    .type-input {
+      width: 100%;
+      height: 64px;
+      border: 2px solid rgba(133, 174, 255, .42);
+      border-radius: 18px;
+      outline: none;
+      padding: 0 22px;
+      color: #fff;
+      background: rgba(10, 15, 38, .94);
+      box-shadow: 0 14px 38px rgba(0,0,0,.28), inset 0 0 20px rgba(102,220,255,.04);
+      text-align: center;
+      font-size: 21px;
+      font-weight: 850;
+      caret-color: var(--cyan);
+    }
+
+    .type-input::placeholder { color: #7480a5; }
+    .type-input:focus { border-color: var(--cyan); box-shadow: 0 14px 38px rgba(0,0,0,.28), 0 0 20px rgba(102,220,255,.12); }
+    .type-input.error { border-color: var(--danger); animation: shake .18s linear 2; }
+
+    @keyframes shake {
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .overlay {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 7, 20, .74);
+      backdrop-filter: blur(10px);
+    }
+
+    .overlay.open { display: grid; }
+
+    .modal {
+      width: min(520px, 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      background: var(--panel-strong);
+      box-shadow: 0 30px 100px rgba(0,0,0,.42);
+      text-align: center;
+    }
+
+    .modal h2 { margin: 8px 0 10px; font-size: 34px; }
+    .modal p { color: var(--muted); line-height: 1.6; }
+
+    .modal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+
+    .secondary-button, .primary-button {
+      min-height: 48px;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-weight: 850;
+    }
+    .secondary-button { border: 1px solid var(--border); color: var(--ink); background: rgba(255,255,255,.06); }
+    .primary-button { border: 0; color: #11162e; background: var(--lime); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      background: rgba(255,255,255,.04);
+    }
+    .stat-box small { display: block; color: var(--muted); margin-bottom: 5px; }
+    .stat-box strong { font-size: 22px; }
+
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .skin-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+    }
+    .skin-card.selected { border-color: var(--lime); color: #fff; }
+    .skin-orb {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 8px;
+      border-radius: 50% 50% 40% 40%;
+      background: linear-gradient(135deg, #7fe8ff, #748cff);
+    }
+    .skin-card:nth-child(2) .skin-orb { background: linear-gradient(135deg, #ffbd72, #ff6e9e); }
+    .skin-card:nth-child(3) .skin-orb { background: linear-gradient(135deg, #d0ff85, #59cda8); }
+
+    @media (max-width: 760px) {
+      .app { min-height: 520px; }
+      .topbar { height: 62px; }
+      .screen { inset: 62px 0 0; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand strong { font-size: 14px; }
+      .menu-wrap {
+        grid-template-columns: 1fr;
+        align-content: start;
+        min-height: calc(100vh - 62px);
+        padding: 28px 0;
+      }
+      h1 { font-size: clamp(42px, 15vw, 62px); }
+      .hero-copy { margin: 14px 0 18px; }
+      .battle-preview { min-height: 240px; grid-row: 1; }
+      .preview-beam { height: 100px; }
+      .preview-player { bottom: 16px; }
+      .preview-enemy { transform: scale(.78); }
+      .hud { top: 8px; gap: 6px; width: calc(100% - 16px); }
+      .hud-card { min-height: 48px; padding: 6px 8px; }
+      .level-badge { width: 48px; height: 48px; }
+      .hud-value { font-size: 17px; }
+      .enemy { min-width: 76px; height: 68px; font-size: 14px; }
+      .type-dock { bottom: 14px; }
+      .type-input { height: 56px; font-size: 18px; }
+      .ship { bottom: 86px; width: 86px; height: 64px; }
+      .game-field::after { bottom: 158px; }
+      .laser { bottom: 150px; }
+    }
+
+    @media (max-height: 650px) and (orientation: landscape) {
+      .topbar { height: 58px; }
+      .screen { inset: 58px 0 0; }
+      .menu-wrap { min-height: calc(100vh - 58px); padding: 18px 0; }
+      .battle-preview { min-height: 330px; }
+      .hud { top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">К</div>
+        <div>
+          <strong>Кирилл Бэттл</strong>
+          <small>Typing arena</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="skinButton" title="Батартай хувирах" aria-label="Батартай хувирах">◉</button>
+        <button class="icon-button" id="soundButton" title="Дуу" aria-label="Дууны тохиргоо">♪</button>
+      </div>
+    </header>
+
+    <section class="screen menu-screen active" id="menuScreen">
+      <div class="menu-wrap">
+        <div>
+          <div class="hero-kicker">Мөнгөн үсэгтэй мангас</div>
+          <h1>Шивээд <span>бууда!</span></h1>
+          <p class="hero-copy">
+            Унаж ирж буй монгол үгийг зөв шивээд мангасыг устга.
+            Илүү хурдан, илүү нарийвчлалтай бол илүү өндөр оноо авна.
+          </p>
+          <div class="level-row" id="levelRow">
+            <button class="level-chip selected" data-level="1">Түвшин 1 · Энгийн</button>
+            <button class="level-chip" data-level="2">Түвшин 2 · Хурдан</button>
+            <button class="level-chip" data-level="3">Түвшин 3 · Дунд</button>
+          </div>
+          <button class="start-button" id="startButton">Тоглолт эхлэх →</button>
+        </div>
+
+        <div class="battle-preview" aria-hidden="true">
+          <div class="preview-stars"></div>
+          <div class="preview-enemy one">ном</div>
+          <div class="preview-enemy two">уул</div>
+          <div class="preview-enemy three">хүүхэд</div>
+          <div class="preview-beam"></div>
+          <div class="preview-player"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen game-screen" id="gameScreen">
+      <div class="hud">
+        <div class="hud-card">
+          <div>
+            <div class="hud-label">Оноо</div>
+            <div class="hud-value" id="scoreValue">0</div>
+          </div>
+        </div>
+        <div class="level-badge"><strong id="levelBadge">1</strong></div>
+        <div class="hud-card right">
+          <div>
+            <div class="hud-label">Нарийвчлал</div>
+            <div class="hud-value" id="accuracyValue">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-field" id="gameField">
+        <div class="ship" id="ship"></div>
+      </div>
+
+      <div class="type-dock">
+        <input class="type-input" id="typeInput" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="Энд шивнэ үү..." aria-label="Шивэх үг">
+      </div>
+    </section>
+
+    <div class="overlay" id="resultOverlay">
+      <div class="modal">
+        <div class="hero-kicker" id="resultKicker">Тоглолт дууслаа</div>
+        <h2 id="resultTitle">Сайн байна!</h2>
+        <p id="resultMessage">Хурдан шивэх чадвар чинь сайжирч байна.</p>
+        <div class="stats-grid">
+          <div class="stat-box"><small>Оноо</small><strong id="finalScore">0</strong></div>
+          <div class="stat-box"><small>Нарийвчлал</small><strong id="finalAccuracy">0%</strong></div>
+          <div class="stat-box"><small>Хурд</small><strong id="finalWpm">0 WPM</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-button" id="menuButton">Цэс рүү</button>
+          <button class="primary-button" id="againButton">Дахин тоглох</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="skinOverlay">
+      <div class="modal">
+        <div class="hero-kicker">Батартай хувирах</div>
+        <h2>Онгоц сонгох</h2>
+        <p>Дүрээ сонгоод тулааныг эхлүүлээрэй.</p>
+        <div class="skin-grid" id="skinGrid">
+          <button class="skin-card selected" data-skin="0"><div class="skin-orb"></div><strong>Цэнхэр</strong></button>
+          <button class="skin-card" data-skin="1"><div class="skin-orb"></div><strong>Ягаан</strong></button>
+          <button class="skin-card" data-skin="2"><div class="skin-orb"></div><strong>Ногоон</strong></button>
+        </div>
+        <div class="modal-actions">
+          <button class="primary-button" id="closeSkinButton">Болсон</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const wordSets = {
+      1: ["баатар", "ном", "уул", "сар", "ус", "хүүхэд", "гэр", "морь", "бүгд", "сайн", "мал", "наран", "цас", "гэрэл", "үүрэг"],
+      2: ["цэцэг", "хөдөө", "хөвгүүн", "баяр", "багш", "дуулал", "сүлд", "нуур", "тэнгэр", "бодис", "орой", "зам", "дусал", "зургаан"],
+      3: ["ирээдүй", "мэргэжил", "байгал", "эрэлхий", "хөдлөл", "хамтрал", "хүчит", "энхрий", "туршлага", "чадвар", "залуус", "уран"]
+    };
+
+    const levelConfig = {
+      1: { spawn: 2200, speed: 7.2, duration: 45000, target: 12 },
+      2: { spawn: 1500, speed: 9.2, duration: 50000, target: 16 },
+      3: { spawn: 1050, speed: 11.5, duration: 55000, target: 20 }
+    };
+
+    const menuScreen = document.getElementById("menuScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const gameField = document.getElementById("gameField");
+    const typeInput = document.getElementById("typeInput");
+    const scoreValue = document.getElementById("scoreValue");
+    const accuracyValue = document.getElementById("accuracyValue");
+    const levelBadge = document.getElementById("levelBadge");
+    const resultOverlay = document.getElementById("resultOverlay");
+    const skinOverlay = document.getElementById("skinOverlay");
+
+    let selectedLevel = 1;
+    let enemies = [];
+    let spawnTimer = null;
+    let raf = null;
+    let endTimer = null;
+    let score = 0;
+    let totalKeys = 0;
+    let correctKeys = 0;
+    let destroyed = 0;
+    let startedAt = 0;
+    let running = false;
+    let soundEnabled = true;
+    let audioContext = null;
+
+    document.querySelectorAll(".level-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (chip.classList.contains("locked")) return;
+        document.querySelectorAll(".level-chip").forEach((item) => item.classList.remove("selected"));
+        chip.classList.add("selected");
+        selectedLevel = Number(chip.dataset.level);
+      });
+    });
+
+    document.getElementById("startButton").addEventListener("click", startGame);
+    document.getElementById("againButton").addEventListener("click", startGame);
+    document.getElementById("menuButton").addEventListener("click", showMenu);
+    document.getElementById("skinButton").addEventListener("click", () => skinOverlay.classList.add("open"));
+    document.getElementById("closeSkinButton").addEventListener("click", () => skinOverlay.classList.remove("open"));
+    document.getElementById("soundButton").addEventListener("click", (event) => {
+      soundEnabled = !soundEnabled;
+      event.currentTarget.textContent = soundEnabled ? "♪" : "×";
+    });
+
+    document.querySelectorAll(".skin-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".skin-card").forEach((item) => item.classList.remove("selected"));
+        card.classList.add("selected");
+        const colors = [
+          "linear-gradient(135deg, #7fe8ff 0%, #748cff 52%, #51469f 100%)",
+          "linear-gradient(135deg, #ffbd72 0%, #ff6e9e 52%, #8c4ba8 100%)",
+          "linear-gradient(135deg, #d0ff85 0%, #59cda8 52%, #4e7cb0 100%)"
+        ];
+        document.getElementById("ship").style.background = colors[Number(card.dataset.skin)];
+      });
+    });
+
+    typeInput.addEventListener("input", () => {
+      const value = typeInput.value.trim();
+      totalKeys++;
+
+      const matching = enemies
+        .filter((enemy) => enemy.word.startsWith(value) && !enemy.element.classList.contains("hit"))
+        .sort((a, b) => b.y - a.y);
+
+      enemies.forEach((enemy) => enemy.element.classList.remove("targeted"));
+      if (matching.length) {
+        matching[0].element.classList.add("targeted");
+      }
+
+      const exact = enemies.find((enemy) => enemy.word === value && !enemy.element.classList.contains("hit"));
+      if (exact) shootEnemy(exact);
+    });
+
+    function startGame() {
+      clearTimers();
+      enemies.forEach((enemy) => enemy.element.remove());
+      enemies = [];
+      score = 0;
+      totalKeys = 0;
+      correctKeys = 0;
+      destroyed = 0;
+      running = true;
+      startedAt = performance.now();
+
+      scoreValue.textContent = "0";
+      accuracyValue.textContent = "100%";
+      levelBadge.textContent = selectedLevel;
+      typeInput.value = "";
+      typeInput.classList.remove("error");
+      resultOverlay.classList.remove("open");
+      menuScreen.classList.remove("active");
+      gameScreen.classList.add("active");
+      typeInput.focus();
+
+      spawnEnemy();
+      const config = levelConfig[selectedLevel];
+      spawnTimer = setInterval(spawnEnemy, config.spawn);
+      endTimer = setTimeout(() => finishGame(true), config.duration);
+      raf = requestAnimationFrame(updateEnemies);
+    }
+
+    function clearTimers() {
+      if (spawnTimer) clearInterval(spawnTimer);
+      if (endTimer) clearTimeout(endTimer);
+      if (raf) cancelAnimationFrame(raf);
+      spawnTimer = endTimer = raf = null;
+    }
+
+    function showMenu() {
+      running = false;
+      clearTimers();
+      enemies.forEach((enemy) => enemy.element.remove());
+      enemies = [];
+      resultOverlay.classList.remove("open");
+      gameScreen.classList.remove("active");
+      menuScreen.classList.add("active");
+    }
+
+    function spawnEnemy() {
+      if (!running) return;
+      const words = wordSets[selectedLevel];
+      const word = words[Math.floor(Math.random() * words.length)];
+      const element = document.createElement("div");
+      element.className = "enemy";
+      element.textContent = word;
+      const padding = window.innerWidth < 760 ? 48 : 80;
+      const x = padding + Math.random() * (window.innerWidth - padding * 2);
+      element.style.left = `${x}px`;
+      element.style.top = "-60px";
+      gameField.appendChild(element);
+      enemies.push({ element, word, x, y: -60, age: 0 });
+    }
+
+    function updateEnemies(now) {
+      if (!running) return;
+      const config = levelConfig[selectedLevel];
+      const delta = Math.min(32, now - (updateEnemies.last || now));
+      updateEnemies.last = now;
+
+      for (const enemy of [...enemies]) {
+        enemy.y += config.speed * delta / 16.67;
+        enemy.age += delta;
+        enemy.element.style.top = `${enemy.y}px`;
+
+        if (enemy.y > window.innerHeight - (window.innerWidth < 760 ? 150 : 120)) {
+          enemy.element.remove();
+          enemies = enemies.filter((item) => item !== enemy);
+          score = Math.max(0, score - 8);
+          scoreValue.textContent = score;
+          typeInput.classList.remove("error");
+          void typeInput.offsetWidth;
+          typeInput.classList.add("error");
+          playTone(90, .08);
+        }
+      }
+      raf = requestAnimationFrame(updateEnemies);
+    }
+
+    function shootEnemy(enemy) {
+      const shipRect = document.getElementById("ship").getBoundingClientRect();
+      const enemyRect = enemy.element.getBoundingClientRect();
+      const fieldRect = gameField.getBoundingClientRect();
+      const startX = shipRect.left + shipRect.width / 2 - fieldRect.left;
+      const startY = shipRect.top - fieldRect.top;
+      const endX = enemyRect.left + enemyRect.width / 2 - fieldRect.left;
+      const endY = enemyRect.top + enemyRect.height / 2 - fieldRect.top;
+      const dx = endX - startX;
+      const dy = endY - startY;
+      const length = Math.sqrt(dx * dx + dy * dy);
+      const angle = Math.atan2(dy, dx) + Math.PI / 2;
+
+      const laser = document.createElement("div");
+      laser.className = "laser";
+      laser.style.left = `${startX}px`;
+      laser.style.bottom = `${fieldRect.height - startY}px`;
+      laser.style.height = `${length}px`;
+      laser.style.transform = `translate(-50%, 50%) rotate(${angle}deg)`;
+      laser.style.transformOrigin = "bottom center";
+      gameField.appendChild(laser);
+      requestAnimationFrame(() => {
+        laser.style.transition = "opacity .12s";
+        laser.style.opacity = "0";
+        setTimeout(() => laser.remove(), 140);
+      });
+
+      enemy.element.classList.add("hit");
+      enemies = enemies.filter((item) => item !== enemy);
+      destroyed++;
+      const hitScore = 10 + Math.max(0, 20 - Math.round(enemy.age / 300));
+      score += hitScore;
+      correctKeys += enemy.word.length;
+      totalKeys += enemy.word.length;
+      scoreValue.textContent = score;
+      typeInput.value = "";
+      updateAccuracy();
+      playTone(420 + Math.min(score, 500), .08);
+      setTimeout(() => enemy.element.remove(), 220);
+    }
+
+    function updateAccuracy() {
+      const accuracy = totalKeys ? Math.round((correctKeys / totalKeys) * 100) : 100;
+      accuracyValue.textContent = `${Math.max(0, accuracy)}%`;
+      return accuracy;
+    }
+
+    function playTone(frequency, duration) {
+      if (!soundEnabled) return;
+      try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.frequency.value = frequency;
+        oscillator.type = "sine";
+        gain.gain.setValueAtTime(.035, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function finishGame(completed) {
+      running = false;
+      clearTimers();
+      const accuracy = updateAccuracy();
+      const elapsedMinutes = Math.max((performance.now() - startedAt) / 60000, 1 / 60);
+      const wpm = Math.round(correctKeys / 5 / elapsedMinutes);
+
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("finalWpm").textContent = `${wpm} WPM`;
+      document.getElementById("resultKicker").textContent = completed ? "Түвшин дууслаа" : "Тоглолт дууслаа";
+      document.getElementById("resultTitle").textContent = destroyed >= levelConfig[selectedLevel].target ? "Гайхалтай!" : "Сайн шивлээ!";
+      document.getElementById("resultMessage").textContent =
+        destroyed ? `${destroyed} мангас устгасан. Дараагийн удаад илүү хурдан байгаарай.` : "Дахин оролдоод хурдыг нэмээрэй.";
+      resultOverlay.classList.add("open");
+    }
+  </script>
+</body>
+</html>
