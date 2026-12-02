@@ -5,7 +5,7 @@
 ## Ажиллуулах
 
 ```bash
-python3 -m http.server 4173
+python3 index.py
 ```
 
 Дараа нь `http://localhost:4173` хаягаар нээнэ.
