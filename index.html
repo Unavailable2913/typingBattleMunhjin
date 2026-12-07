@@ -228,6 +228,20 @@
       box-shadow: 0 18px 42px rgba(114, 221, 255, .31);
     }
 
+    .start-button:disabled {
+      cursor: wait;
+      opacity: .6;
+      transform: none;
+    }
+
+    .load-error {
+      max-width: 430px;
+      margin: 12px 0 0;
+      color: #ff9aab;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
     .battle-preview {
       position: relative;
       min-height: 440px;
@@ -653,7 +667,8 @@
             <button class="level-chip" data-level="2">Түвшин 2 · Хурдан</button>
             <button class="level-chip" data-level="3">Түвшин 3 · Дунд</button>
           </div>
-          <button class="start-button" id="startButton">Тоглолт эхлэх →</button>
+          <button class="start-button" id="startButton" disabled>Тоглолт эхлэх →</button>
+          <p class="load-error" id="loadError" role="alert" hidden></p>
         </div>
 
         <div class="battle-preview" aria-hidden="true">
@@ -729,18 +744,8 @@
   </main>
 
   <script>
-    const wordSets = {
-      1: ["баатар", "ном", "уул", "сар", "ус", "хүүхэд", "гэр", "морь", "бүгд", "сайн", "мал", "наран", "цас", "гэрэл", "үүрэг"],
-      2: ["цэцэг", "хөдөө", "хөвгүүн", "баяр", "багш", "дуулал", "сүлд", "нуур", "тэнгэр", "бодис", "орой", "зам", "дусал", "зургаан"],
-      3: ["ирээдүй", "мэргэжил", "байгал", "эрэлхий", "хөдлөл", "хамтрал", "хүчит", "энхрий", "туршлага", "чадвар", "залуус", "уран"]
-    };
-
-    const levelConfig = {
-      1: { spawn: 2200, speed: 7.2, duration: 45000, target: 12 },
-      2: { spawn: 1500, speed: 9.2, duration: 50000, target: 16 },
-      3: { spawn: 1050, speed: 11.5, duration: 55000, target: 20 }
-    };
-
+    let wordSets = null;
+    let levelConfig = null;
     const menuScreen = document.getElementById("menuScreen");
     const gameScreen = document.getElementById("gameScreen");
     const gameField = document.getElementById("gameField");
@@ -759,11 +764,32 @@
     let score = 0;
     let totalKeys = 0;
     let correctKeys = 0;
+    let previousInputLength = 0;
     let destroyed = 0;
     let startedAt = 0;
     let running = false;
     let soundEnabled = true;
     let audioContext = null;
+
+    async function loadGameData() {
+      const startButton = document.getElementById("startButton");
+      const loadError = document.getElementById("loadError");
+      try {
+        const response = await fetch("/api/game-data");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!data.wordSets || !data.levels) throw new Error("Game data is incomplete");
+        wordSets = data.wordSets;
+        levelConfig = data.levels;
+        startButton.disabled = false;
+      } catch (error) {
+        console.error("Тоглоомын өгөгдөл ачаалж чадсангүй:", error);
+        loadError.textContent = "Тоглоомын өгөгдөл ачаалж чадсангүй. Python серверээ дахин асаагаад хуудсыг шинэчилнэ үү.";
+        loadError.hidden = false;
+      }
+    }
+
+    loadGameData();
 
     document.querySelectorAll(".level-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -799,7 +825,8 @@
 
     typeInput.addEventListener("input", () => {
       const value = typeInput.value.trim();
-      totalKeys++;
+      const newCharacters = Math.max(0, value.length - previousInputLength);
+      totalKeys += newCharacters;
 
       const matching = enemies
         .filter((enemy) => enemy.word.startsWith(value) && !enemy.element.classList.contains("hit"))
@@ -808,19 +835,23 @@
       enemies.forEach((enemy) => enemy.element.classList.remove("targeted"));
       if (matching.length) {
         matching[0].element.classList.add("targeted");
+        correctKeys += newCharacters;
       }
+      previousInputLength = value.length;
 
       const exact = enemies.find((enemy) => enemy.word === value && !enemy.element.classList.contains("hit"));
       if (exact) shootEnemy(exact);
     });
 
     function startGame() {
+      if (!wordSets || !levelConfig) return;
       clearTimers();
       enemies.forEach((enemy) => enemy.element.remove());
       enemies = [];
       score = 0;
       totalKeys = 0;
       correctKeys = 0;
+      previousInputLength = 0;
       destroyed = 0;
       running = true;
       startedAt = performance.now();
@@ -931,10 +962,9 @@
       destroyed++;
       const hitScore = 10 + Math.max(0, 20 - Math.round(enemy.age / 300));
       score += hitScore;
-      correctKeys += enemy.word.length;
-      totalKeys += enemy.word.length;
       scoreValue.textContent = score;
       typeInput.value = "";
+      previousInputLength = 0;
       updateAccuracy();
       playTone(420 + Math.min(score, 500), .08);
       setTimeout(() => enemy.element.remove(), 220);
