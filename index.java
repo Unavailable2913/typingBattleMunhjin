@@ -153,8 +153,11 @@ class KirillBattle extends JFrame {
                 g.fillRoundRect(235, 138, 108, 72, 28, 28);
                 g.setColor(Color.WHITE);
                 g.setFont(new Font("SansSerif", Font.BOLD, 16));
-                g.drawString("уул", 89, 96);
-                g.drawString("баатар", 256, 180);
+                g.drawString("уул", 87, 97);
+                g.drawString("баатар", 253, 182);
+                g.setPaint(new GradientPaint(190, 250, new Color(102, 220, 255), 205, 325, new Color(102, 220, 255, 8)));
+                g.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.drawLine(205, 295, 110, 125);
                 g.setColor(new Color(102, 220, 255));
                 int[] x = {150, 178, 192, 205, 218, 232, 260};
                 int[] y = {325, 280, 280, 235, 280, 280, 325};
