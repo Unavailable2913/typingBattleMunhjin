@@ -247,6 +247,7 @@
     }
 
     .screen.active { display: block; }
+    .screen[hidden], .mode-tab[hidden] { display: none !important; }
 
     .typing-test-screen, .race-screen {
       overflow: auto;
@@ -1934,7 +1935,7 @@
       </div>
       <nav class="mode-nav" aria-label="Тоглоомын горим">
         <button class="mode-tab active" data-view="menuScreen" type="button">Тулаан</button>
-        <button class="mode-tab" data-view="typingTestScreen" type="button">Хурд шалгах</button>
+        <button class="mode-tab" data-view="typingTestScreen" type="button" hidden>Хурд шалгах</button>
         <button class="mode-tab" data-view="raceScreen" type="button">Уралдаан</button>
       </nav>
       <div class="top-actions">
@@ -2012,7 +2013,7 @@
       </div>
     </section>
 
-    <section class="screen typing-test-screen" id="typingTestScreen">
+    <section class="screen typing-test-screen" id="typingTestScreen" hidden>
       <div class="mode-page">
         <div class="hero-kicker">Monkeytype маягийн дасгал</div>
         <h1 class="mode-heading">Хэр хурдан <span>бичихээ шалга</span></h1>
