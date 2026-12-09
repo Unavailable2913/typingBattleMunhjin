@@ -1,4 +1,4 @@
-const CACHE = "kirill-battle-v2";
+const CACHE = "kirill-battle-v3";
 const ASSETS = ["./", "./index.html", "./game-data.json", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

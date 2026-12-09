@@ -248,7 +248,7 @@
 
     .screen.active { display: block; }
 
-    .typing-test-screen, .race-screen {
+    .race-screen {
       overflow: auto;
       background:
         radial-gradient(ellipse at 50% 30%, rgba(84,76,195,.13), transparent 34rem),
@@ -274,7 +274,7 @@
       line-height: 1.6;
     }
 
-    .test-toolbar, .race-duration-row {
+    .race-duration-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -282,7 +282,7 @@
       margin-bottom: 22px;
     }
 
-    .test-mode-button, .race-duration-button {
+    .race-duration-button {
       min-height: 38px;
       border: 1px solid rgba(166,190,255,.13);
       border-radius: 11px;
@@ -293,13 +293,13 @@
       font-weight: 900;
     }
 
-    .test-mode-button.selected, .race-duration-button.selected {
+    .race-duration-button.selected {
       border-color: rgba(102,220,255,.5);
       color: #e8faff;
       background: rgba(102,220,255,.11);
     }
 
-    .typing-test-card, .race-card {
+    .race-card {
       border: 1px solid rgba(166,190,255,.14);
       border-radius: 22px;
       padding: clamp(18px, 4vw, 30px);
@@ -307,14 +307,7 @@
       box-shadow: 0 25px 70px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.04);
     }
 
-    .test-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: clamp(18px, 4vw, 38px);
-      margin-bottom: 23px;
-    }
-
-    .test-metric small, .race-metric small {
+    .race-metric small {
       display: block;
       color: #8391b3;
       font-size: 9px;
@@ -323,34 +316,9 @@
       text-transform: uppercase;
     }
 
-    .test-metric strong {
-      display: block;
-      margin-top: 4px;
-      color: var(--cyan);
-      font-size: 24px;
-      letter-spacing: -.04em;
-    }
+    .race-prompt span { white-space: pre; }
 
-    .typing-prompt {
-      min-height: 168px;
-      color: #7180a3;
-      font-size: clamp(20px, 3vw, 27px);
-      font-weight: 650;
-      line-height: 1.85;
-      letter-spacing: .01em;
-      overflow-wrap: anywhere;
-    }
-
-    .typing-prompt .correct { color: #e9f1ff; }
-    .typing-prompt .incorrect {
-      color: #ff8296;
-      background: rgba(255,93,120,.12);
-      border-radius: 3px;
-    }
-    .typing-prompt .current { border-left: 2px solid var(--cyan); }
-    .typing-prompt span, .race-prompt span { white-space: pre; }
-
-    .test-input {
+    .race-typing-input {
       width: 100%;
       min-height: 54px;
       margin-top: 16px;
@@ -364,18 +332,8 @@
       font-weight: 700;
     }
 
-    .test-input:focus { border-color: rgba(102,220,255,.55); }
-    .test-input:disabled { opacity: .65; }
-
-    .test-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 18px;
-      color: #8998bd;
-      font-size: 11px;
-    }
+    .race-typing-input:focus { border-color: rgba(102,220,255,.55); }
+    .race-typing-input:disabled { opacity: .65; }
 
     .race-grid {
       display: grid;
@@ -463,7 +421,6 @@
       .mode-tab { padding: 0 7px; font-size: 9px; }
       .topbar { gap: 7px; }
       .race-grid { grid-template-columns: 1fr; }
-      .typing-prompt { min-height: 130px; }
     }
 
     @media (max-width: 560px) {
@@ -476,7 +433,6 @@
       .profile-avatar { width: 24px; height: 24px; }
       .top-actions #statsButton { width: 38px; height: 38px; }
       .race-racer { grid-template-columns: 78px 1fr auto; gap: 7px; font-size: 10px; }
-      .test-actions { align-items: flex-start; flex-direction: column; }
     }
 
     @media (max-width: 420px) {
@@ -1933,7 +1889,6 @@
       </div>
       <nav class="mode-nav" aria-label="Тоглоомын горим">
         <button class="mode-tab active" data-view="menuScreen" type="button">Тулаан</button>
-        <button class="mode-tab" data-view="typingTestScreen" type="button">Typing test</button>
         <button class="mode-tab" data-view="raceScreen" type="button">Уралдаан</button>
       </nav>
       <div class="top-actions">
@@ -2011,40 +1966,12 @@
       </div>
     </section>
 
-    <section class="screen typing-test-screen" id="typingTestScreen">
-      <div class="mode-page">
-        <div class="hero-kicker">Monkeytype маягийн дасгал</div>
-        <h1 class="mode-heading">Шивэх <span>дасгал</span></h1>
-        <p class="mode-subtitle">Үгсийг аль болох хурдан, алдаагүй шив. Эхний товч дээр цаг эхэлнэ.</p>
-        <div class="test-toolbar" role="group" aria-label="Шивэх дасгалын хугацаа">
-          <button class="test-mode-button" data-test-duration="15" type="button">15 секунд</button>
-          <button class="test-mode-button selected" data-test-duration="30" type="button">30 секунд</button>
-          <button class="test-mode-button" data-test-duration="60" type="button">60 секунд</button>
-          <span class="speed-title">· <span id="testLanguageLabel">MN</span></span>
-        </div>
-        <div class="typing-test-card">
-          <div class="test-metrics">
-            <div class="test-metric"><small>Үлдсэн</small><strong id="testTimer">30</strong></div>
-            <div class="test-metric"><small>WPM</small><strong id="testWpm">0</strong></div>
-            <div class="test-metric"><small>Нарийвчлал</small><strong id="testAccuracy">100%</strong></div>
-          </div>
-          <div class="typing-prompt" id="typingPrompt" aria-hidden="true"></div>
-          <input class="test-input" id="typeTestInput" autocomplete="off" autocapitalize="off"
-            spellcheck="false" aria-label="Typing test үгийг оруул" placeholder="Эхлэхийн тулд энд дарж бич...">
-          <div class="test-actions">
-            <span id="testResult">Хэлний тохиргооноос MN / EN / KZ / BU сонго.</span>
-            <button class="secondary-button" id="restartTestButton" type="button">↻ Дахин эхлүүлэх</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section class="screen race-screen" id="raceScreen">
       <div class="mode-page">
         <div class="hero-kicker">Найзуудтайгаа шивэх уралдаан</div>
         <h1 class="mode-heading">Хэн хамгийн <span>хурдан</span> бэ?</h1>
-        <p class="mode-subtitle">Өрөө үүсгээд кодоо найзууддаа явуул, эсвэл найзынхаа кодоор нэгд. Зөвхөн nickname хэрэглэнэ.</p>
-        <div class="race-grid">
+        <p class="mode-subtitle" id="raceDescription">Өрөө үүсгээд кодоо найзууддаа явуул, эсвэл найзынхаа кодоор нэгд. Зөвхөн nickname хэрэглэнэ.</p>
+        <div class="race-grid" id="raceGrid">
           <div class="race-card">
             <h2>Өрөө үүсгэх</h2>
             <p>Өөрийн уралдааны өрөө нээж, бусдыг урина.</p>
@@ -2072,7 +1999,7 @@
           </div>
           <div class="race-racers" id="raceRacers"></div>
           <div class="race-prompt" id="racePrompt" aria-hidden="true" hidden></div>
-          <input class="test-input" id="raceInput" autocomplete="off" autocapitalize="off" spellcheck="false"
+          <input class="race-typing-input" id="raceInput" autocomplete="off" autocapitalize="off" spellcheck="false"
             aria-label="Уралдааны текстийг шив" placeholder="Уралдаан эхлэхэд энд шивнэ..." disabled>
           <div class="race-room-actions">
             <button class="primary-button" id="startRaceButton" type="button" disabled>Уралдаан эхлүүлэх</button>
@@ -2080,7 +2007,7 @@
             <button class="secondary-button" id="leaveRaceButton" type="button">Өрөөнөөс гарах</button>
           </div>
         </div>
-        <div class="race-card" style="margin-top:16px">
+        <div class="race-card" id="raceLeaderboardCard" style="margin-top:16px">
           <h2>Шилдэг уралдаанчид</h2>
           <p>Энэ серверийн сүүлийн typing race үр дүн.</p>
           <div class="leaderboard" id="globalRaceLeaderboard"><div class="leaderboard-row"><span>—</span><span>Одоогоор үр дүн алга</span><strong>WPM</strong></div></div>
@@ -2244,17 +2171,13 @@
     let remainingDuration = 0;
     let endDeadline = 0;
     let username = localStorage.getItem("cyrillicBattleUsername") || "";
-    let testDuration = 30;
-    let testStartedAt = 0;
-    let testTimer = null;
-    let testText = "";
-    let testFinished = false;
     let raceDuration = 30;
     let raceSession = null;
     let raceInterval = null;
     let raceSyncBusy = false;
     let raceSyncAgain = false;
     let raceText = "";
+    const raceBackendAvailable = !location.hostname.endsWith(".github.io");
 
     const languageNames = {
       mn: "Монгол кирилл", kk: "Қазақ кирилл", bx: "Буряад кирилл",
@@ -2268,13 +2191,6 @@
 
     function isGermanTextMatch(target, typed, allowGermanAscii = selectedLanguage === "de") {
       return target === typed || (allowGermanAscii && toGermanAscii(target) === typed);
-    }
-
-    function typingTargetReached(target, typed, allowGermanAscii = selectedLanguage === "de") {
-      if (target.startsWith(typed)) return typed.length >= target.length;
-      const asciiTarget = toGermanAscii(target);
-      if (allowGermanAscii && asciiTarget.startsWith(typed)) return typed.length >= asciiTarget.length;
-      return typed.length >= Math.max(target.length, allowGermanAscii ? asciiTarget.length : target.length);
     }
 
     function germanWordPrefixLength(word, typed) {
@@ -2309,7 +2225,6 @@
       document.querySelectorAll(".screen").forEach((screen) => screen.classList.toggle("active", screen.id === viewId));
       document.querySelectorAll(".mode-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.view === viewId));
       document.querySelector(".app").classList.remove("in-game");
-      if (viewId === "typingTestScreen") resetTypingTest();
       if (viewId === "raceScreen") {
         loadRaceLeaderboard();
         if (raceSession) startRacePolling();
@@ -2323,51 +2238,12 @@
       tab.addEventListener("click", () => setView(tab.dataset.view));
     });
 
-    document.querySelectorAll("[data-test-duration]").forEach((button) => {
-      button.addEventListener("click", () => {
-        testDuration = Number(button.dataset.testDuration);
-        document.querySelectorAll("[data-test-duration]").forEach((item) => item.classList.toggle("selected", item === button));
-        resetTypingTest();
-      });
-    });
-
     document.querySelectorAll("[data-race-duration]").forEach((button) => {
       button.addEventListener("click", () => {
         raceDuration = Number(button.dataset.raceDuration);
         document.querySelectorAll("[data-race-duration]").forEach((item) => item.classList.toggle("selected", item === button));
       });
     });
-
-    document.getElementById("restartTestButton").addEventListener("click", resetTypingTest);
-    document.getElementById("typeTestInput").addEventListener("input", updateTypingTest);
-
-    function createTestText() {
-      const source = getLanguageWords(1);
-      if (!source?.length) return "";
-      const words = Array.from({ length: 100 }, () => source[Math.floor(Math.random() * source.length)]);
-      return words.join(selectedLanguage === "zh" ? "" : " ");
-    }
-
-    function resetTypingTest() {
-      if (testTimer) clearInterval(testTimer);
-      testTimer = null;
-      testStartedAt = 0;
-      testFinished = false;
-      testText = createTestText();
-      const input = document.getElementById("typeTestInput");
-      input.value = "";
-      input.disabled = false;
-      input.maxLength = Math.max(testText.length, toGermanAscii(testText).length);
-      document.getElementById("testLanguageLabel").textContent = selectedLanguage.toUpperCase();
-      document.getElementById("testTimer").textContent = testDuration;
-      document.getElementById("testWpm").textContent = "0";
-      document.getElementById("testAccuracy").textContent = "100%";
-      document.getElementById("testResult").textContent = selectedLanguage === "de"
-        ? "ä=ae · ö=oe · ü=ue · ß=ss · Бичиж эхлэхэд хугацаа эхэлнэ."
-        : "Бичиж эхлэхэд хугацаа автоматаар эхэлнэ.";
-      renderTypingText("typingPrompt", testText, "");
-      if (document.getElementById("typingTestScreen").classList.contains("active")) input.focus();
-    }
 
     function renderTypingText(elementId, target, typed, allowGermanAscii = selectedLanguage === "de") {
       const container = document.getElementById(elementId);
@@ -2392,67 +2268,6 @@
         fragment.appendChild(character);
       }
       container.replaceChildren(fragment);
-    }
-
-    function typingMetrics(target, typed, elapsedMs, allowGermanAscii = selectedLanguage === "de") {
-      const candidates = allowGermanAscii ? [target, toGermanAscii(target)] : [target];
-      let correct = 0;
-      for (const candidate of candidates) {
-        let candidateCorrect = 0;
-        const expectedCharacters = [...candidate];
-        const typedCharacters = [...typed];
-        for (let index = 0; index < typedCharacters.length; index++) {
-          if (typedCharacters[index] === expectedCharacters[index]) candidateCorrect++;
-        }
-        correct = Math.max(correct, candidateCorrect);
-      }
-      const typedLength = [...typed].length;
-      const accuracy = typedLength ? Math.round(correct / typedLength * 100) : 100;
-      const minutes = Math.max(elapsedMs / 60000, 1 / 120);
-      return { correct, accuracy, wpm: Math.round(correct / 5 / minutes) };
-    }
-
-    function updateTypingTest() {
-      if (testFinished) return;
-      const input = document.getElementById("typeTestInput");
-      const typed = input.value;
-      if (typed.length && !testStartedAt) {
-        testStartedAt = performance.now();
-        testTimer = setInterval(tickTypingTest, 100);
-      }
-      renderTypingText("typingPrompt", testText, typed);
-      const elapsed = testStartedAt ? performance.now() - testStartedAt : 0;
-      const metrics = typingMetrics(testText, typed, elapsed);
-      document.getElementById("testWpm").textContent = metrics.wpm;
-      document.getElementById("testAccuracy").textContent = `${metrics.accuracy}%`;
-      if (typingTargetReached(testText, typed)) finishTypingTest();
-    }
-
-    function tickTypingTest() {
-      const elapsed = performance.now() - testStartedAt;
-      const remaining = Math.max(0, testDuration - Math.floor(elapsed / 1000));
-      document.getElementById("testTimer").textContent = remaining;
-      const typed = document.getElementById("typeTestInput").value;
-      const metrics = typingMetrics(testText, typed, elapsed);
-      document.getElementById("testWpm").textContent = metrics.wpm;
-      if (!remaining) finishTypingTest();
-    }
-
-    function finishTypingTest() {
-      if (testFinished) return;
-      testFinished = true;
-      if (testTimer) clearInterval(testTimer);
-      testTimer = null;
-      const typed = document.getElementById("typeTestInput").value;
-      const elapsed = testStartedAt ? Math.min(performance.now() - testStartedAt, testDuration * 1000) : 0;
-      const metrics = typingMetrics(testText, typed, elapsed);
-      document.getElementById("testTimer").textContent = "0";
-      document.getElementById("testWpm").textContent = metrics.wpm;
-      document.getElementById("testAccuracy").textContent = `${metrics.accuracy}%`;
-      document.getElementById("testResult").textContent = `Дууслаа · ${metrics.wpm} WPM · ${metrics.accuracy}% нарийвчлал`;
-      document.getElementById("typeTestInput").disabled = true;
-      const previousBest = Number(localStorage.getItem("typingTestBestWpm") || 0);
-      if (metrics.wpm > previousBest) localStorage.setItem("typingTestBestWpm", String(metrics.wpm));
     }
 
     document.getElementById("createRaceButton").addEventListener("click", createRace);
@@ -2481,6 +2296,10 @@
     }
 
     async function createRace() {
+      if (!raceBackendAvailable) {
+        configureRaceAvailability();
+        return;
+      }
       if (!requireNickname()) return;
       try {
         const room = await raceRequest("/api/races/create", {
@@ -2495,6 +2314,10 @@
     }
 
     async function joinRace() {
+      if (!raceBackendAvailable) {
+        configureRaceAvailability();
+        return;
+      }
       if (!requireNickname()) return;
       const code = document.getElementById("joinRaceCode").value.trim().toUpperCase();
       if (!code) {
@@ -2671,6 +2494,10 @@
     }
 
     async function loadRaceLeaderboard() {
+      if (!raceBackendAvailable) {
+        configureRaceAvailability();
+        return;
+      }
       try {
         const response = await fetch("/api/races/leaderboard");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -2707,6 +2534,26 @@
       }
     }
 
+    function configureRaceAvailability() {
+      if (raceBackendAvailable) return;
+      document.getElementById("raceGrid").hidden = true;
+      document.getElementById("raceDescription").textContent =
+        "Онлайн уралдаанд Python сервер хэрэгтэй. GitHub Pages дээр ганцаарчилсан тулааны горим ашиглана уу.";
+      document.getElementById("raceNotice").textContent = "Уралдааны сервер холбогдоогүй.";
+      const board = document.getElementById("globalRaceLeaderboard");
+      board.replaceChildren();
+      const row = document.createElement("div");
+      row.className = "leaderboard-row";
+      const rank = document.createElement("span");
+      rank.textContent = "—";
+      const message = document.createElement("span");
+      message.textContent = "Leaderboard-д Python сервер шаардлагатай";
+      const metric = document.createElement("strong");
+      metric.textContent = "—";
+      row.append(rank, message, metric);
+      board.appendChild(row);
+    }
+
 
     document.getElementById("bestScore").textContent = bestScore;
 
@@ -2724,10 +2571,9 @@
         updateProfileUI();
         updateUnlocks();
         updateDailyTitle();
-        resetTypingTest();
       } catch (error) {
         console.error("Тоглоомын өгөгдөл ачаалж чадсангүй:", error);
-        loadError.textContent = "Тоглоомын өгөгдөл ачаалж чадсангүй. Python серверээ дахин асаагаад хуудсыг шинэчилнэ үү.";
+        loadError.textContent = "Тоглоомын өгөгдөл ачаалж чадсангүй. Интернэт холболтоо шалгаад хуудсыг дахин ачаална уу.";
         loadError.hidden = false;
       }
     }
@@ -2772,7 +2618,6 @@
         document.documentElement.lang = documentLanguages[selectedLanguage];
         document.getElementById("languageName").textContent = languageNames[selectedLanguage];
         updateDailyTitle();
-        if (document.getElementById("typingTestScreen").classList.contains("active")) resetTypingTest();
       });
     });
 
