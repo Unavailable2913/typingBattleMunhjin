@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1026">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
   <title>Кирилл Бэттл — Шивдэг баатартай</title>
   <style>
     :root {
@@ -102,6 +105,128 @@
 
     .top-actions { display: flex; align-items: center; gap: 8px; }
 
+    .mode-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      margin-right: clamp(14px, 3vw, 40px);
+      padding: 4px;
+      border: 1px solid rgba(166,190,255,.1);
+      border-radius: 13px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .mode-tab {
+      min-height: 34px;
+      border: 0;
+      border-radius: 9px;
+      padding: 0 11px;
+      color: #8998bd;
+      background: transparent;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .mode-tab.active {
+      color: #e8faff;
+      background: rgba(102,220,255,.12);
+      box-shadow: inset 0 0 0 1px rgba(102,220,255,.17);
+    }
+
+    .app.in-game .mode-nav { display: none; }
+
+    .best-score {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,.045);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .best-score strong {
+      color: var(--lime);
+      font-size: 15px;
+    }
+
+    .profile-button {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 10px;
+      color: var(--ink);
+      background: rgba(255,255,255,.045);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      color: #10162f;
+      background: linear-gradient(135deg, #87e3ff, #a8ed63);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .profile-name {
+      max-width: 105px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-form {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 6px;
+      text-align: left;
+    }
+
+    .profile-form label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .profile-input {
+      width: 100%;
+      height: 52px;
+      border: 1px solid rgba(166,190,255,.18);
+      border-radius: 13px;
+      outline: none;
+      padding: 0 14px;
+      color: #fff;
+      background: rgba(9,14,33,.78);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .profile-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(102,220,255,.07);
+    }
+
+    .profile-input.error {
+      border-color: var(--danger);
+      animation: shake .18s linear 2;
+    }
+
     .icon-button {
       width: 42px;
       height: 42px;
@@ -122,6 +247,244 @@
     }
 
     .screen.active { display: block; }
+
+    .typing-test-screen, .race-screen {
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(84,76,195,.13), transparent 34rem),
+        linear-gradient(180deg, #0a0e22, #080b1b);
+    }
+
+    .mode-page {
+      width: min(940px, calc(100% - 36px));
+      min-height: 100%;
+      margin: auto;
+      padding: clamp(28px, 7vh, 68px) 0;
+    }
+
+    .mode-heading {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      letter-spacing: -.06em;
+    }
+
+    .mode-subtitle {
+      margin: 10px 0 26px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .test-toolbar, .race-duration-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .test-mode-button, .race-duration-button {
+      min-height: 38px;
+      border: 1px solid rgba(166,190,255,.13);
+      border-radius: 11px;
+      padding: 0 14px;
+      color: #9daacb;
+      background: rgba(255,255,255,.035);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .test-mode-button.selected, .race-duration-button.selected {
+      border-color: rgba(102,220,255,.5);
+      color: #e8faff;
+      background: rgba(102,220,255,.11);
+    }
+
+    .typing-test-card, .race-card {
+      border: 1px solid rgba(166,190,255,.14);
+      border-radius: 22px;
+      padding: clamp(18px, 4vw, 30px);
+      background: linear-gradient(145deg, rgba(20,29,62,.9), rgba(11,16,39,.92));
+      box-shadow: 0 25px 70px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.04);
+    }
+
+    .test-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(18px, 4vw, 38px);
+      margin-bottom: 23px;
+    }
+
+    .test-metric small, .race-metric small {
+      display: block;
+      color: #8391b3;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .test-metric strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--cyan);
+      font-size: 24px;
+      letter-spacing: -.04em;
+    }
+
+    .typing-prompt {
+      min-height: 168px;
+      color: #7180a3;
+      font-size: clamp(20px, 3vw, 27px);
+      font-weight: 650;
+      line-height: 1.85;
+      letter-spacing: .01em;
+      overflow-wrap: anywhere;
+    }
+
+    .typing-prompt .correct { color: #e9f1ff; }
+    .typing-prompt .incorrect {
+      color: #ff8296;
+      background: rgba(255,93,120,.12);
+      border-radius: 3px;
+    }
+    .typing-prompt .current { border-left: 2px solid var(--cyan); }
+    .typing-prompt span, .race-prompt span { white-space: pre; }
+
+    .test-input {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 16px;
+      border: 1px solid rgba(166,190,255,.16);
+      border-radius: 13px;
+      outline: none;
+      padding: 12px 15px;
+      color: #f3f6ff;
+      background: rgba(5,9,25,.75);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .test-input:focus { border-color: rgba(102,220,255,.55); }
+    .test-input:disabled { opacity: .65; }
+
+    .test-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      color: #8998bd;
+      font-size: 11px;
+    }
+
+    .race-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .race-card h2 { margin: 0 0 9px; font-size: 20px; }
+    .race-card p { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .race-form { display: grid; gap: 10px; }
+    .race-input {
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(166,190,255,.16);
+      border-radius: 11px;
+      outline: none;
+      padding: 0 12px;
+      color: var(--ink);
+      background: rgba(5,9,25,.6);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .race-input:focus { border-color: var(--cyan); }
+    .race-notice {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: #ffc0cf;
+      font-size: 11px;
+    }
+    .race-room { display: none; margin-top: 18px; }
+    .race-room.open { display: block; }
+    .race-room-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .race-code {
+      color: var(--lime);
+      font-size: 22px;
+      font-weight: 950;
+      letter-spacing: .14em;
+    }
+    .race-status { color: #aab6d3; font-size: 12px; font-weight: 850; }
+    .race-racers { display: grid; gap: 9px; }
+    .race-racer {
+      display: grid;
+      grid-template-columns: minmax(90px, 150px) 1fr auto;
+      gap: 10px;
+      align-items: center;
+      color: #e5ebff;
+      font-size: 12px;
+    }
+    .race-progress {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255,255,255,.07);
+    }
+    .race-progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--lime));
+      transition: width .25s ease;
+    }
+    .race-metric { color: var(--lime); font-size: 11px; font-weight: 900; }
+    .race-prompt {
+      margin: 20px 0 10px;
+      color: #7180a3;
+      font-size: 19px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+    .race-prompt .correct { color: #e9f1ff; }
+    .race-prompt .incorrect { color: #ff8296; background: rgba(255,93,120,.12); }
+    .race-prompt .current { border-left: 2px solid var(--cyan); }
+    .race-prompt span { white-space: pre; }
+    .race-room-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    @media (max-width: 760px) {
+      .mode-nav { margin: 0 8px; gap: 1px; }
+      .mode-tab { padding: 0 7px; font-size: 9px; }
+      .topbar { gap: 7px; }
+      .race-grid { grid-template-columns: 1fr; }
+      .typing-prompt { min-height: 130px; }
+    }
+
+    @media (max-width: 560px) {
+      .brand small { display: none; }
+      .mode-nav { margin-left: auto; margin-right: 5px; }
+      .mode-tab { min-height: 32px; padding: 0 6px; font-size: 8px; }
+      .top-actions { gap: 4px; }
+      .top-actions .best-score, .top-actions #skinButton, .top-actions #soundButton { display: none; }
+      .profile-button { width: 38px; min-height: 38px; justify-content: center; padding: 0; }
+      .profile-avatar { width: 24px; height: 24px; }
+      .top-actions #statsButton { width: 38px; height: 38px; }
+      .race-racer { grid-template-columns: 78px 1fr auto; gap: 7px; font-size: 10px; }
+      .test-actions { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 420px) {
+      .brand strong { display: none; }
+      .brand-mark { width: 36px; height: 36px; }
+      .mode-nav { margin-left: 0; }
+      .language-row { max-width: 155px; }
+    }
 
     /* Start screen */
     .menu-screen {
@@ -209,6 +572,72 @@
     }
 
     .level-chip.locked { opacity: .55; }
+    .level-chip.locked::after {
+      content: " · 🔒";
+    }
+
+    .daily-panel, .language-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 9px 10px;
+      border: 1px solid rgba(166,190,255,.12);
+      border-radius: 13px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .daily-copy, .language-copy {
+      color: #8998bd;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .daily-copy strong, .language-copy strong {
+      display: block;
+      margin-top: 3px;
+      color: #dfe7ff;
+      font-size: 11px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .daily-button {
+      min-height: 34px;
+      border: 1px solid rgba(168,237,99,.24);
+      border-radius: 10px;
+      padding: 0 10px;
+      color: #c9f89c;
+      background: rgba(168,237,99,.07);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .language-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      max-width: 220px;
+    }
+    .language-chip {
+      height: 34px;
+      border: 1px solid rgba(166,190,255,.13);
+      border-radius: 10px;
+      padding: 0 9px;
+      color: #98a5c5;
+      background: rgba(255,255,255,.035);
+      font-size: 10px;
+      font-weight: 850;
+    }
+    .language-chip.selected {
+      border-color: rgba(102,220,255,.48);
+      color: #e8faff;
+      background: rgba(102,220,255,.1);
+    }
 
     .start-button {
       min-width: 220px;
@@ -514,6 +943,8 @@
     .type-input::placeholder { color: #7480a5; }
     .type-input:focus { border-color: var(--cyan); box-shadow: 0 14px 38px rgba(0,0,0,.28), 0 0 20px rgba(102,220,255,.12); }
     .type-input.error { border-color: var(--danger); animation: shake .18s linear 2; }
+    .type-input.valid { border-color: var(--lime); box-shadow: 0 14px 38px rgba(0,0,0,.28), 0 0 20px rgba(168,237,99,.12); }
+    .type-input.invalid { border-color: var(--danger); }
 
     @keyframes shake {
       25% { transform: translateX(-5px); }
@@ -598,6 +1029,48 @@
     .skin-card:nth-child(2) .skin-orb { background: linear-gradient(135deg, #ffbd72, #ff6e9e); }
     .skin-card:nth-child(3) .skin-orb { background: linear-gradient(135deg, #d0ff85, #59cda8); }
 
+    .combo-chip {
+      position: absolute;
+      z-index: 25;
+      top: 104px;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(168,237,99,.22);
+      border-radius: 999px;
+      color: #9daaC9;
+      background: rgba(10,15,34,.78);
+      font-size: 9px;
+      font-weight: 950;
+      letter-spacing: .11em;
+      transform: translateX(-50%);
+      backdrop-filter: blur(10px);
+    }
+
+    .combo-chip strong { color: var(--lime); font-size: 16px; }
+    .combo-chip.pulse { animation: comboPulse .28s ease-out; }
+
+    @keyframes comboPulse {
+      50% { transform: translateX(-50%) scale(1.12); filter: brightness(1.35); }
+    }
+
+    .score-pop {
+      position: absolute;
+      z-index: 22;
+      color: #dfffbf;
+      font-size: 18px;
+      font-weight: 950;
+      text-shadow: 0 0 12px rgba(168,237,99,.85);
+      pointer-events: none;
+      animation: scorePop .72s ease-out forwards;
+    }
+
+    @keyframes scorePop {
+      to { opacity: 0; transform: translateY(-54px) scale(.85); }
+    }
+
     @media (max-width: 760px) {
       .app { min-height: 520px; }
       .topbar { height: 62px; }
@@ -620,7 +1093,7 @@
       .hud-card { min-height: 48px; padding: 6px 8px; }
       .level-badge { width: 48px; height: 48px; }
       .hud-value { font-size: 17px; }
-      .enemy { min-width: 76px; height: 68px; font-size: 14px; }
+      .enemy { min-width: 76px; height: 82px; gap: 3px; padding: 6px 9px; font-size: 14px; }
       .type-dock { bottom: 14px; }
       .type-input { height: 56px; font-size: 18px; }
       .ship { bottom: 86px; width: 86px; height: 64px; }
@@ -635,6 +1108,817 @@
       .battle-preview { min-height: 330px; }
       .hud { top: 8px; }
     }
+
+    :root {
+      --ink: #f3f6ff;
+      --muted: #a4b0d0;
+      --panel-strong: #111a38;
+      --border: rgba(166, 190, 255, .16);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(84, 76, 195, .2), transparent 30rem),
+        radial-gradient(ellipse at 12% 90%, rgba(34, 157, 193, .13), transparent 34rem),
+        linear-gradient(145deg, #070a19, #0d1430 55%, #080b1b);
+    }
+
+    .app { height: 100dvh; }
+
+    .topbar {
+      height: 76px;
+      padding-inline: clamp(20px, 5vw, 72px);
+      border-bottom-color: rgba(177, 196, 255, .1);
+      background: rgba(7, 10, 25, .78);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .14);
+    }
+
+    .brand { gap: 14px; }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba(187, 233, 255, .72);
+      border-radius: 15px;
+      background: linear-gradient(145deg, #a5f0ff, #7d8fff 72%);
+      box-shadow: 0 0 28px rgba(102, 220, 255, .23), inset 0 1px rgba(255,255,255,.55);
+      font-size: 19px;
+      font-weight: 950;
+    }
+
+    .brand strong { font-size: 15px; letter-spacing: -.025em; }
+    .brand small { color: #7f8cad; font-size: 10px; letter-spacing: .12em; }
+
+    .icon-button {
+      width: 44px;
+      height: 44px;
+      border-color: rgba(166, 190, 255, .15);
+      border-radius: 14px;
+      background: rgba(255,255,255,.045);
+      font-size: 18px;
+      transition: border-color .2s, color .2s, background .2s, transform .2s;
+    }
+
+    .icon-button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(102, 220, 255, .45);
+      color: var(--cyan);
+      background: rgba(102,220,255,.09);
+    }
+
+    .screen { inset: 76px 0 0; }
+
+    .menu-screen {
+      background:
+        radial-gradient(ellipse at 75% 55%, rgba(82, 102, 220, .11), transparent 34rem),
+        linear-gradient(180deg, rgba(10, 15, 36, .12), rgba(7, 10, 25, .55));
+    }
+
+    .menu-wrap {
+      width: min(1160px, calc(100% - 48px));
+      min-height: calc(100dvh - 76px);
+      grid-template-columns: minmax(0, .95fr) minmax(360px, 1.05fr);
+      gap: clamp(34px, 6vw, 84px);
+      padding: clamp(32px, 5vh, 58px) 0;
+    }
+
+    .menu-wrap > div:first-child { max-width: 550px; }
+
+    .hero-kicker {
+      margin-bottom: 20px;
+      padding: 9px 13px;
+      border: 1px solid rgba(168,237,99,.17);
+      border-radius: 999px;
+      color: #c2f78f;
+      background: rgba(168,237,99,.055);
+      font-size: 11px;
+      letter-spacing: .14em;
+    }
+
+    .hero-kicker::before {
+      width: 7px;
+      height: 7px;
+      box-shadow: 0 0 13px var(--lime);
+    }
+
+    h1 {
+      font-size: clamp(58px, 7.4vw, 94px);
+      line-height: .91;
+      letter-spacing: -.075em;
+      text-shadow: 0 12px 50px rgba(102, 220, 255, .08);
+    }
+
+    h1 span {
+      background-image: linear-gradient(100deg, #7de8ff 0%, #a9b5ff 54%, #e1a3ff 100%);
+    }
+
+    .hero-copy {
+      max-width: 480px;
+      margin: 22px 0 22px;
+      color: #aab6d3;
+      font-size: clamp(15px, 1.5vw, 17px);
+      line-height: 1.7;
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin: 0 0 25px;
+    }
+
+    .feature-card {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid rgba(166, 190, 255, .11);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+      box-shadow: inset 0 1px rgba(255,255,255,.035);
+    }
+
+    .feature-card > span {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--cyan);
+      background: rgba(102,220,255,.1);
+      font-size: 15px;
+    }
+
+    .feature-card:nth-child(2) > span { color: var(--pink); background: rgba(255,126,182,.1); }
+    .feature-card:nth-child(3) > span { color: var(--orange); background: rgba(255,180,74,.1); }
+    .feature-card strong, .feature-card small { display: block; }
+    .feature-card strong { color: #e8edff; font-size: 11px; white-space: nowrap; }
+    .feature-card small { margin-top: 4px; color: #8290b2; font-size: 9px; line-height: 1.2; }
+
+    .level-row { gap: 8px; margin-bottom: 15px; }
+
+    .speed-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 13px;
+    }
+
+    .speed-title {
+      color: #8998bd;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .speed-row { display: flex; gap: 7px; }
+
+    .speed-chip {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border: 1px solid rgba(166,190,255,.14);
+      border-radius: 11px;
+      color: #9daacb;
+      background: rgba(255,255,255,.035);
+      font-size: 11px;
+      font-weight: 850;
+      transition: transform .18s, border-color .18s, color .18s, background .18s;
+    }
+
+    .speed-chip:hover { transform: translateY(-1px); border-color: rgba(102,220,255,.38); }
+    .speed-chip.selected {
+      border-color: rgba(102,220,255,.48);
+      color: #e8faff;
+      background: rgba(102,220,255,.1);
+      box-shadow: inset 0 0 18px rgba(102,220,255,.035);
+    }
+
+    .speed-chip[data-speed="1.35"].selected {
+      border-color: rgba(255,126,182,.5);
+      color: #ffe8f2;
+      background: rgba(255,126,182,.11);
+    }
+
+    .level-chip {
+      min-height: 42px;
+      border-color: rgba(166,190,255,.14);
+      border-radius: 13px;
+      padding: 9px 12px;
+      color: #9daacb;
+      background: rgba(255,255,255,.035);
+      font-size: 11px;
+      transition: transform .18s, border-color .18s, background .18s, color .18s;
+    }
+
+    .level-chip:hover { transform: translateY(-2px); border-color: rgba(102,220,255,.38); }
+    .level-chip.selected {
+      border-color: rgba(102,220,255,.55);
+      color: #e8faff;
+      background: linear-gradient(135deg, rgba(102,220,255,.14), rgba(126,144,255,.09));
+      box-shadow: inset 0 0 20px rgba(102,220,255,.04), 0 6px 20px rgba(14,32,72,.25);
+    }
+
+    .start-button {
+      min-width: 245px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(105deg, #9cf0ff, #a8ed63);
+      box-shadow: 0 12px 35px rgba(102,220,255,.18), inset 0 1px rgba(255,255,255,.65);
+      letter-spacing: .015em;
+    }
+
+    .start-button:hover {
+      box-shadow: 0 16px 42px rgba(102,220,255,.27), 0 0 30px rgba(168,237,99,.1);
+    }
+
+    .start-button:focus-visible, .icon-button:focus-visible, .level-chip:focus-visible,
+    .primary-button:focus-visible, .secondary-button:focus-visible, .skin-card:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    .load-error { padding: 11px 13px; border: 1px solid rgba(255,93,120,.2); border-radius: 12px; background: rgba(255,93,120,.07); }
+
+    .battle-preview {
+      min-height: clamp(360px, 62vh, 540px);
+      border-color: rgba(167,190,255,.19);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 54% 60%, rgba(71, 107, 221, .17), transparent 19rem),
+        linear-gradient(160deg, rgba(25, 35, 76, .9), rgba(8, 12, 31, .96));
+      box-shadow: 0 40px 90px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.07);
+      isolation: isolate;
+    }
+
+    .battle-preview::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 51%;
+      width: min(74%, 360px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(102,220,255,.09);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 32px rgba(102,220,255,.025), 0 0 0 72px rgba(102,220,255,.018);
+    }
+
+    .battle-preview::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(120deg, transparent 20%, rgba(168,190,255,.045) 50%, transparent 78%);
+      pointer-events: none;
+    }
+
+    .preview-stars {
+      opacity: .8;
+      background-image:
+        radial-gradient(circle at 12% 18%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 24%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 68% 57%, #bdecff 0 1px, transparent 2px),
+        radial-gradient(circle at 25% 64%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 44% 34%, #cbd6ff 0 1px, transparent 2px),
+        radial-gradient(circle at 91% 76%, #fff 0 1px, transparent 2px);
+    }
+
+    .preview-orbit {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 68%;
+      height: 25%;
+      border: 1px solid rgba(128,153,255,.16);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(-22deg);
+    }
+
+    .preview-caption {
+      position: absolute;
+      top: 20px;
+      left: 22px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border: 1px solid rgba(166,190,255,.13);
+      border-radius: 999px;
+      color: #aeb9d7;
+      background: rgba(9,14,34,.68);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .13em;
+      backdrop-filter: blur(10px);
+    }
+
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+
+    .preview-enemy {
+      border-radius: 24px 24px 20px 20px;
+      background: linear-gradient(145deg, #794c9e, #a34888 62%, #673d91);
+      box-shadow: 0 18px 42px rgba(255,126,182,.2), inset 0 1px rgba(255,255,255,.2);
+    }
+
+    .preview-enemy.two { background: linear-gradient(145deg, #6e6cbe, #9567b8 62%, #69489c); }
+    .preview-enemy.three { background: linear-gradient(145deg, #4a9bac, #687dd1 62%, #7653a7); }
+    .preview-player { filter: drop-shadow(0 0 18px rgba(99,180,255,.48)); }
+
+    .preview-beam {
+      width: 3px;
+      background: linear-gradient(to top, rgba(102,220,255,.85), rgba(102,220,255,.12), transparent);
+      box-shadow: 0 0 22px rgba(102,220,255,.8);
+      animation: beamPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes beamPulse { to { opacity: .38; transform: translateX(-50%) scaleY(.86); } }
+
+    .game-screen {
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(69, 108, 222, .28), transparent 32rem),
+        radial-gradient(ellipse at 100% 0%, rgba(70, 57, 149, .14), transparent 28rem),
+        linear-gradient(180deg, #080b1b, #101735);
+    }
+
+    .hud {
+      top: 18px;
+      width: min(800px, calc(100% - 40px));
+      gap: 14px;
+    }
+
+    .hud-card {
+      min-height: 70px;
+      border-color: rgba(166,190,255,.14);
+      border-radius: 18px;
+      background: rgba(11,17,40,.8);
+      box-shadow: 0 12px 32px rgba(0,0,0,.14), inset 0 1px rgba(255,255,255,.045);
+    }
+
+    .hud-label { color: #8998bd; font-size: 10px; letter-spacing: .1em; }
+    .hud-value { font-size: 23px; letter-spacing: -.04em; }
+
+    .level-badge {
+      width: 64px;
+      height: 64px;
+      border-color: rgba(168,237,99,.35);
+      background: linear-gradient(145deg, rgba(33,50,73,.96), rgba(16,25,48,.96));
+      box-shadow: 0 0 28px rgba(168,237,99,.1), inset 0 1px rgba(255,255,255,.08);
+    }
+
+    .game-field {
+      background-image:
+        linear-gradient(rgba(141,166,235,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(141,166,235,.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+    }
+
+    .game-field::after {
+      bottom: 103px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(102,220,255,.4), transparent);
+      box-shadow: 0 0 24px rgba(102,220,255,.12);
+    }
+
+    .enemy {
+      height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px 6px;
+      border-color: rgba(255,155,205,.72);
+      border-radius: 28px 28px 23px 23px;
+      background:
+        radial-gradient(circle at 35% 22%, rgba(255,255,255,.24), transparent 18px),
+        linear-gradient(145deg, #68437e, #a44780 68%, #6d3a8b);
+      box-shadow: 0 18px 38px rgba(255,94,163,.16), inset 0 1px rgba(255,255,255,.16);
+    }
+
+    .enemy::before, .enemy::after {
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 3px 14px 3px 3px;
+      background: linear-gradient(145deg, #f8b4d7, #8b4c9f);
+      clip-path: polygon(0 100%, 55% 0, 100% 100%);
+      z-index: -1;
+    }
+
+    .enemy::before { left: 12px; transform: rotate(-12deg); }
+    .enemy::after { right: 12px; transform: rotate(12deg) scaleX(-1); }
+
+    .enemy-face {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 17px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .enemy-eye {
+      position: relative;
+      width: 11px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff8fc;
+      box-shadow: 0 1px 3px rgba(24, 12, 38, .35);
+    }
+
+    .enemy-eye::after {
+      content: "";
+      position: absolute;
+      right: 1px;
+      bottom: 2px;
+      width: 5px;
+      height: 7px;
+      border-radius: 50%;
+      background: #302449;
+    }
+
+    .enemy-mouth {
+      width: 19px;
+      height: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(47, 24, 56, .72);
+      border-radius: 3px 3px 8px 8px;
+      background: repeating-linear-gradient(90deg, #fff8ed 0 4px, #e9c8d8 4px 5px);
+      box-shadow: 0 2px 3px rgba(37, 17, 47, .24);
+    }
+
+    .enemy-word {
+      position: relative;
+      z-index: 1;
+      line-height: 1;
+    }
+
+    .enemy.targeted {
+      border-color: #9cf0ff;
+      box-shadow: 0 0 0 4px rgba(102,220,255,.08), 0 0 34px rgba(102,220,255,.43);
+    }
+
+    .enemy.targeted .enemy-eye { transform: scale(1.08); }
+    .enemy.boss-hit { animation: bossHit .2s ease-out; }
+    @keyframes bossHit {
+      45% { filter: brightness(2.2); transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    .enemy-letter {
+      display: inline-block;
+      transition: color .12s, text-shadow .12s, transform .12s;
+    }
+
+    .enemy-letter.typed {
+      color: #a8f3ff;
+      text-shadow: 0 0 12px rgba(102,220,255,.9);
+      transform: translateY(-1px);
+    }
+
+    .enemy.boss {
+      z-index: 10;
+      min-width: 154px;
+      height: 118px;
+      border: 2px solid rgba(255,132,180,.95);
+      border-radius: 35px 35px 28px 28px;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(255,220,243,.3), transparent 28px),
+        linear-gradient(145deg, #9b3e78, #532d70 68%, #301e57);
+      box-shadow: 0 0 0 5px rgba(255,95,160,.08), 0 0 38px rgba(255,70,145,.38), inset 0 1px rgba(255,255,255,.3);
+    }
+
+    .enemy.boss::before, .enemy.boss::after {
+      top: -19px;
+      width: 30px;
+      height: 34px;
+      background: linear-gradient(145deg, #ffbad9, #a63d91);
+    }
+
+    .boss-tag {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      z-index: 2;
+      padding: 3px 8px;
+      border: 1px solid rgba(255,206,230,.65);
+      border-radius: 999px;
+      color: #fff3fa;
+      background: #9c3d7c;
+      font-size: 8px;
+      font-weight: 950;
+      letter-spacing: .12em;
+      transform: translateX(-50%);
+    }
+
+    .boss-health {
+      display: flex;
+      gap: 3px;
+      margin-top: 1px;
+    }
+
+    .boss-heart {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff8bbd;
+      box-shadow: 0 0 8px rgba(255,139,189,.75);
+    }
+
+    .boss-heart.empty { background: rgba(255,255,255,.2); box-shadow: none; }
+
+    .game-screen::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: 12px;
+      border: 1px solid rgba(166,190,255,.045);
+      border-radius: 18px;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(45deg, transparent 0 18px, rgba(102,220,255,.018) 18px 19px),
+        repeating-linear-gradient(-45deg, transparent 0 18px, rgba(168,237,99,.014) 18px 19px);
+      mask-image: linear-gradient(to bottom, transparent 0 10%, #000 24% 76%, transparent 90%);
+    }
+
+    .game-screen.boss-stage {
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(194,47,114,.24), transparent 30rem),
+        radial-gradient(ellipse at 50% 110%, rgba(69,108,222,.2), transparent 32rem),
+        linear-gradient(180deg, #10091d, #17132d 58%, #101735);
+      background-size: 115% 115%, 100% 100%, 100% 100%;
+      animation: bossPulse 3.2s ease-in-out infinite alternate;
+    }
+
+    .game-screen.boss-stage .level-badge {
+      border-color: rgba(255,126,182,.65);
+      box-shadow: 0 0 28px rgba(255,94,163,.22);
+    }
+
+    @keyframes bossPulse {
+      to { background-position: 100% 30%, 50% 100%, 50% 50%; }
+    }
+
+    .boss-alert {
+      position: absolute;
+      z-index: 35;
+      top: 39%;
+      left: 50%;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      border: 1px solid rgba(255,158,198,.45);
+      border-radius: 16px;
+      color: #fff1f7;
+      background: rgba(84,23,61,.86);
+      box-shadow: 0 0 50px rgba(255,71,144,.3), inset 0 1px rgba(255,255,255,.15);
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: .16em;
+      transform: translate(-50%, -50%);
+      backdrop-filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .boss-alert.show { display: flex; animation: bossIntro 1.8s ease both; }
+    .boss-alert span { color: #ff82b7; font-size: 20px; }
+
+    @keyframes bossIntro {
+      0% { opacity: 0; transform: translate(-50%, -42%) scale(.82); }
+      18%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -58%) scale(1.05); }
+    }
+
+    .hit-burst {
+      position: absolute;
+      z-index: 20;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 14px 5px rgba(102,220,255,.8);
+      pointer-events: none;
+      animation: burstFlash .42s ease-out forwards;
+    }
+
+    .hit-burst .spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 12px;
+      border-radius: 99px;
+      background: linear-gradient(#fff, #66dcff 65%, transparent);
+      transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-13px);
+      animation: sparkFly .48s ease-out forwards;
+    }
+
+    @keyframes burstFlash {
+      to { opacity: 0; transform: scale(2.4); }
+    }
+
+    @keyframes sparkFly {
+      to { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-35px) scale(.45); }
+    }
+
+    .ship { filter: drop-shadow(0 0 17px rgba(95,175,255,.55)); }
+
+    .type-dock {
+      bottom: 20px;
+      width: min(600px, calc(100% - 36px));
+      padding: 11px;
+      border: 1px solid rgba(164,190,255,.18);
+      border-radius: 23px;
+      background: rgba(9,14,33,.88);
+      box-shadow: 0 22px 65px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.06);
+      backdrop-filter: blur(18px);
+    }
+
+    .typing-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1px 9px 9px;
+      color: #91a0c3;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+
+    .typing-caption kbd {
+      padding: 4px 7px;
+      border: 1px solid rgba(166,190,255,.17);
+      border-radius: 6px;
+      color: #7786aa;
+      background: rgba(255,255,255,.035);
+      font: inherit;
+      letter-spacing: .08em;
+    }
+    .typing-caption small { color: #9daaca; font-size: .9em; letter-spacing: 0; }
+
+    .type-input {
+      height: 58px;
+      border-width: 1px;
+      border-radius: 14px;
+      background: rgba(16,24,52,.9);
+      box-shadow: inset 0 2px 12px rgba(0,0,0,.2);
+      font-size: 20px;
+      letter-spacing: .04em;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    .type-input:focus {
+      border-color: rgba(102,220,255,.8);
+      box-shadow: inset 0 2px 12px rgba(0,0,0,.2), 0 0 0 4px rgba(102,220,255,.07), 0 0 28px rgba(102,220,255,.12);
+    }
+
+    .modal {
+      border-color: rgba(166,190,255,.2);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(85,109,198,.17), transparent 18rem),
+        #111a38;
+      box-shadow: 0 34px 100px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.06);
+    }
+
+    .stat-box { border-color: rgba(166,190,255,.12); background: rgba(255,255,255,.035); }
+    .primary-button, .secondary-button, .skin-card { transition: transform .18s, border-color .18s, filter .18s; }
+    .primary-button:hover, .secondary-button:hover, .skin-card:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .skin-card { border-color: rgba(166,190,255,.12); }
+    .skin-card.selected { box-shadow: 0 0 20px rgba(168,237,99,.09); }
+
+    .stats-grid.extra { grid-template-columns: repeat(4, 1fr); }
+    .achievement-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+      text-align: left;
+    }
+    .achievement {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 54px;
+      padding: 8px;
+      border: 1px solid rgba(166,190,255,.11);
+      border-radius: 12px;
+      color: #7786a8;
+      background: rgba(255,255,255,.025);
+    }
+    .achievement.unlocked {
+      border-color: rgba(168,237,99,.24);
+      color: #dfe8ff;
+      background: rgba(168,237,99,.055);
+    }
+    .achievement-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(102,220,255,.08);
+      font-size: 16px;
+    }
+    .achievement strong, .achievement small { display: block; }
+    .achievement strong { font-size: 10px; }
+    .achievement small { margin-top: 3px; color: #8998bd; font-size: 8px; }
+
+    .leaderboard {
+      display: grid;
+      gap: 5px;
+      margin: 10px 0 0;
+    }
+    .leaderboard-row {
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      align-items: center;
+      min-height: 34px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      color: #aab6d3;
+      background: rgba(255,255,255,.025);
+      font-size: 11px;
+    }
+    .leaderboard-row strong { color: var(--lime); }
+
+    .pause-overlay {
+      position: absolute;
+      z-index: 45;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(5,8,24,.72);
+      backdrop-filter: blur(12px);
+    }
+    .pause-overlay.open { display: grid; }
+    .pause-card {
+      width: min(360px, calc(100% - 32px));
+      border: 1px solid rgba(166,190,255,.18);
+      border-radius: 20px;
+      padding: 22px;
+      background: #111a38;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+    }
+    .pause-card h2 { margin: 0 0 18px; }
+
+    @media (max-width: 760px) {
+      .topbar { height: 62px; padding-inline: 16px; }
+      .screen { inset: 62px 0 0; }
+      .app { min-height: 0; }
+      .menu-screen { overflow-y: auto; }
+      .menu-wrap {
+        width: min(540px, calc(100% - 32px));
+        min-height: calc(100dvh - 62px);
+        gap: 22px;
+        padding: 18px 0 28px;
+      }
+      .battle-preview { min-height: 235px; border-radius: 23px; }
+      .preview-caption { top: 13px; left: 14px; font-size: 8px; }
+      .preview-enemy { transform: scale(.78); }
+      .preview-beam { height: 100px; }
+      .preview-player { bottom: 16px; }
+      .enemy { min-width: 76px; height: 82px; gap: 3px; padding: 6px 9px; font-size: 14px; }
+      h1 { font-size: clamp(48px, 14vw, 68px); }
+      .hero-copy { margin: 14px 0 17px; }
+      .feature-row { margin-bottom: 18px; }
+      .speed-selector { justify-content: space-between; }
+      .hud { top: 8px; gap: 7px; width: calc(100% - 20px); }
+      .hud-card { min-height: 55px; padding: 6px 8px; border-radius: 14px; }
+      .hud-label { font-size: 8px; }
+      .hud-value { font-size: 18px; }
+      .level-badge { width: 50px; height: 50px; }
+      .type-dock { bottom: 12px; padding: 8px; border-radius: 19px; }
+      .typing-caption { padding: 1px 7px 7px; font-size: 8px; }
+      .type-input { height: 52px; font-size: 18px; }
+    }
+
+    @media (max-width: 420px) {
+      .best-score { display: none; }
+      .profile-name { display: none; }
+      .profile-button { width: 44px; justify-content: center; padding: 0; }
+      .feature-card { gap: 6px; padding: 8px 6px; }
+      .feature-card > span { width: 25px; height: 25px; flex-basis: 25px; font-size: 12px; }
+      .feature-card strong { font-size: 9px; }
+      .feature-card small { font-size: 8px; }
+      .level-chip { flex: 1 1 100%; }
+      .start-button { width: 100%; }
+      .stats-grid { gap: 5px; }
+      .stat-box strong { font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
@@ -644,10 +1928,21 @@
         <div class="brand-mark">К</div>
         <div>
           <strong>Кирилл Бэттл</strong>
-          <small>Typing arena</small>
+          <small>Монгол үгийн тулаан</small>
         </div>
       </div>
+      <nav class="mode-nav" aria-label="Тоглоомын горим">
+        <button class="mode-tab active" data-view="menuScreen" type="button">Тулаан</button>
+        <button class="mode-tab" data-view="typingTestScreen" type="button">Typing test</button>
+        <button class="mode-tab" data-view="raceScreen" type="button">Уралдаан</button>
+      </nav>
       <div class="top-actions">
+        <div class="best-score" title="Шилдэг оноо"><span>BEST</span><strong id="bestScore">0</strong></div>
+        <button class="profile-button" id="profileButton" type="button" title="Хэрэглэгчийн нэр">
+          <span class="profile-avatar" id="profileAvatar">?</span>
+          <span class="profile-name" id="profileName">Хэрэглэгч</span>
+        </button>
+        <button class="icon-button" id="statsButton" title="Статистик" aria-label="Статистик">▥</button>
         <button class="icon-button" id="skinButton" title="Батартай хувирах" aria-label="Батартай хувирах">◉</button>
         <button class="icon-button" id="soundButton" title="Дуу" aria-label="Дууны тохиргоо">♪</button>
       </div>
@@ -657,15 +1952,47 @@
       <div class="menu-wrap">
         <div>
           <div class="hero-kicker">Мөнгөн үсэгтэй мангас</div>
-          <h1>Шивээд <span>бууда!</span></h1>
+          <h1>Шивээд <span>бууд</span></h1>
           <p class="hero-copy">
             Унаж ирж буй монгол үгийг зөв шивээд мангасыг устга.
             Илүү хурдан, илүү нарийвчлалтай бол илүү өндөр оноо авна.
           </p>
+          <div class="feature-row" aria-label="Тоглоомын онцлог">
+            <div class="feature-card"><span>✦</span><div><strong>3 түвшин</strong><small>Өөрийн хурдаар</small></div></div>
+            <div class="feature-card"><span>⚡</span><div><strong>Шивэх тулаан</strong><small>Үгээ зөв бичээд бууд</small></div></div>
+            <div class="feature-card"><span>🏆</span><div><strong>Өндөр оноо</strong><small>Ур чадвараа сорь</small></div></div>
+          </div>
+          <div class="speed-selector">
+            <span class="speed-title">Тоглох хурд</span>
+            <div class="speed-row" id="speedRow" role="group" aria-label="Дайсны хурд сонгох">
+              <button class="speed-chip selected" type="button" data-speed="0.72" aria-pressed="true">
+                <span aria-hidden="true">◷</span> Удаан
+              </button>
+              <button class="speed-chip" type="button" data-speed="1.35" aria-pressed="false">
+                <span aria-hidden="true">⚡</span> Хурдан
+              </button>
+            </div>
+          </div>
+          <div class="language-panel">
+            <div class="language-copy">Хэлний горим<strong id="languageName">Монгол кирилл</strong></div>
+            <div class="language-row" id="languageRow" role="group" aria-label="Хэл сонгох">
+              <button class="language-chip selected" data-language="mn" aria-pressed="true">MN</button>
+              <button class="language-chip" data-language="kk" aria-pressed="false">KZ</button>
+              <button class="language-chip" data-language="bx" aria-pressed="false">BU</button>
+              <button class="language-chip" data-language="en" aria-pressed="false">EN</button>
+              <button class="language-chip" data-language="zh" aria-pressed="false">中文</button>
+              <button class="language-chip" data-language="de" aria-pressed="false">DE</button>
+              <button class="language-chip" data-language="ko" aria-pressed="false">한국어</button>
+            </div>
+          </div>
+          <div class="daily-panel">
+            <div class="daily-copy">Өдрийн сорил<strong id="dailyTitle">Өнөөдрийн challenge</strong></div>
+            <button class="daily-button" id="dailyButton" type="button">ЭХЛҮҮЛЭХ</button>
+          </div>
           <div class="level-row" id="levelRow">
-            <button class="level-chip selected" data-level="1">Түвшин 1 · Энгийн</button>
-            <button class="level-chip" data-level="2">Түвшин 2 · Хурдан</button>
-            <button class="level-chip" data-level="3">Түвшин 3 · Дунд</button>
+            <button class="level-chip selected" data-level="1" aria-pressed="true">Түвшин 1 · Анхан</button>
+            <button class="level-chip" data-level="2" aria-pressed="false">Түвшин 2 · Дунд</button>
+            <button class="level-chip" data-level="3" aria-pressed="false">Түвшин 3 · Хүнд</button>
           </div>
           <button class="start-button" id="startButton" disabled>Тоглолт эхлэх →</button>
           <p class="load-error" id="loadError" role="alert" hidden></p>
@@ -673,11 +2000,90 @@
 
         <div class="battle-preview" aria-hidden="true">
           <div class="preview-stars"></div>
+          <div class="preview-orbit"></div>
+          <div class="preview-caption"><span class="live-dot"></span> АРЕНА · СИСТЕМ БЭЛЭН</div>
           <div class="preview-enemy one">ном</div>
           <div class="preview-enemy two">уул</div>
           <div class="preview-enemy three">хүүхэд</div>
           <div class="preview-beam"></div>
           <div class="preview-player"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen typing-test-screen" id="typingTestScreen">
+      <div class="mode-page">
+        <div class="hero-kicker">Monkeytype маягийн дасгал</div>
+        <h1 class="mode-heading">Шивэх <span>дасгал</span></h1>
+        <p class="mode-subtitle">Үгсийг аль болох хурдан, алдаагүй шив. Эхний товч дээр цаг эхэлнэ.</p>
+        <div class="test-toolbar" role="group" aria-label="Шивэх дасгалын хугацаа">
+          <button class="test-mode-button" data-test-duration="15" type="button">15 секунд</button>
+          <button class="test-mode-button selected" data-test-duration="30" type="button">30 секунд</button>
+          <button class="test-mode-button" data-test-duration="60" type="button">60 секунд</button>
+          <span class="speed-title">· <span id="testLanguageLabel">MN</span></span>
+        </div>
+        <div class="typing-test-card">
+          <div class="test-metrics">
+            <div class="test-metric"><small>Үлдсэн</small><strong id="testTimer">30</strong></div>
+            <div class="test-metric"><small>WPM</small><strong id="testWpm">0</strong></div>
+            <div class="test-metric"><small>Нарийвчлал</small><strong id="testAccuracy">100%</strong></div>
+          </div>
+          <div class="typing-prompt" id="typingPrompt" aria-hidden="true"></div>
+          <input class="test-input" id="typeTestInput" autocomplete="off" autocapitalize="off"
+            spellcheck="false" aria-label="Typing test үгийг оруул" placeholder="Эхлэхийн тулд энд дарж бич...">
+          <div class="test-actions">
+            <span id="testResult">Хэлний тохиргооноос MN / EN / KZ / BU сонго.</span>
+            <button class="secondary-button" id="restartTestButton" type="button">↻ Дахин эхлүүлэх</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen race-screen" id="raceScreen">
+      <div class="mode-page">
+        <div class="hero-kicker">Найзуудтайгаа шивэх уралдаан</div>
+        <h1 class="mode-heading">Хэн хамгийн <span>хурдан</span> бэ?</h1>
+        <p class="mode-subtitle">Өрөө үүсгээд кодоо найзууддаа явуул, эсвэл найзынхаа кодоор нэгд. Зөвхөн nickname хэрэглэнэ.</p>
+        <div class="race-grid">
+          <div class="race-card">
+            <h2>Өрөө үүсгэх</h2>
+            <p>Өөрийн уралдааны өрөө нээж, бусдыг урина.</p>
+            <div class="race-duration-row" role="group" aria-label="Уралдааны хугацаа">
+              <button class="race-duration-button" data-race-duration="15" type="button">15 сек</button>
+              <button class="race-duration-button selected" data-race-duration="30" type="button">30 сек</button>
+              <button class="race-duration-button" data-race-duration="60" type="button">60 сек</button>
+            </div>
+            <button class="primary-button" id="createRaceButton" type="button">Өрөө үүсгэх</button>
+          </div>
+          <div class="race-card">
+            <h2>Өрөөнд нэгдэх</h2>
+            <p>Өрөөний кодыг найзаасаа аваад оруул.</p>
+            <div class="race-form">
+              <input class="race-input" id="joinRaceCode" maxlength="6" autocomplete="off" placeholder="Жишээ: A1B2C3" aria-label="Өрөөний код">
+              <button class="secondary-button" id="joinRaceButton" type="button">Нэгдэх</button>
+            </div>
+          </div>
+        </div>
+        <p class="race-notice" id="raceNotice" role="status" aria-live="polite"></p>
+        <div class="race-card race-room" id="raceRoom">
+          <div class="race-room-head">
+            <div><div class="speed-title">ӨРӨӨНИЙ КОД</div><div class="race-code" id="raceRoomCode">------</div></div>
+            <div class="race-status" id="raceStatus">Найзуудаа хүлээж байна…</div>
+          </div>
+          <div class="race-racers" id="raceRacers"></div>
+          <div class="race-prompt" id="racePrompt" aria-hidden="true" hidden></div>
+          <input class="test-input" id="raceInput" autocomplete="off" autocapitalize="off" spellcheck="false"
+            aria-label="Уралдааны текстийг шив" placeholder="Уралдаан эхлэхэд энд шивнэ..." disabled>
+          <div class="race-room-actions">
+            <button class="primary-button" id="startRaceButton" type="button" disabled>Уралдаан эхлүүлэх</button>
+            <button class="secondary-button" id="copyRaceCodeButton" type="button">Код хуулах</button>
+            <button class="secondary-button" id="leaveRaceButton" type="button">Өрөөнөөс гарах</button>
+          </div>
+        </div>
+        <div class="race-card" style="margin-top:16px">
+          <h2>Шилдэг уралдаанчид</h2>
+          <p>Энэ серверийн сүүлийн typing race үр дүн.</p>
+          <div class="leaderboard" id="globalRaceLeaderboard"><div class="leaderboard-row"><span>—</span><span>Одоогоор үр дүн алга</span><strong>WPM</strong></div></div>
         </div>
       </div>
     </section>
@@ -698,18 +2104,35 @@
           </div>
         </div>
       </div>
+      <div class="combo-chip" id="comboChip" aria-live="polite">COMBO <strong id="comboValue">0</strong></div>
+      <button class="icon-button" id="pauseButton" type="button" title="Завсарлах" aria-label="Тоглолтыг завсарлах"
+        style="position:absolute;z-index:31;right:20px;top:96px">Ⅱ</button>
 
       <div class="game-field" id="gameField">
         <div class="ship" id="ship"></div>
       </div>
+      <div class="boss-alert" id="bossAlert" role="status" aria-live="polite">
+        <span aria-hidden="true">✦</span> BOSS ТУЛААН <span aria-hidden="true">✦</span>
+      </div>
 
       <div class="type-dock">
+        <div class="typing-caption"><span>ЗЭВСГЭЭ ЦЭНЭГЛЭ <small id="germanAliasHint" hidden>Ä=AE · Ö=OE · Ü=UE · ß=SS</small></span><kbd>ШИВЭЭД ENTER</kbd></div>
         <input class="type-input" id="typeInput" autocomplete="off" autocapitalize="off" spellcheck="false"
           placeholder="Энд шивнэ үү..." aria-label="Шивэх үг">
       </div>
+      <div class="pause-overlay" id="pauseOverlay">
+        <div class="pause-card">
+          <div class="hero-kicker">Тоглолт түр зогслоо</div>
+          <h2>Пауза</h2>
+          <div class="modal-actions">
+            <button class="secondary-button" id="pauseMenuButton">Цэс рүү</button>
+            <button class="primary-button" id="resumeButton">Үргэлжлүүлэх</button>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <div class="overlay" id="resultOverlay">
+    <div class="overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
       <div class="modal">
         <div class="hero-kicker" id="resultKicker">Тоглолт дууслаа</div>
         <h2 id="resultTitle">Сайн байна!</h2>
@@ -719,6 +2142,12 @@
           <div class="stat-box"><small>Нарийвчлал</small><strong id="finalAccuracy">0%</strong></div>
           <div class="stat-box"><small>Хурд</small><strong id="finalWpm">0 WPM</strong></div>
         </div>
+        <div class="stats-grid extra">
+          <div class="stat-box"><small>Үнэлгээ</small><strong id="resultRank">C</strong></div>
+          <div class="stat-box"><small>Combo</small><strong id="finalCombo">0</strong></div>
+          <div class="stat-box"><small>Устгасан</small><strong id="finalDestroyed">0</strong></div>
+          <div class="stat-box"><small>Өргөлт</small><strong id="finalLevel">1</strong></div>
+        </div>
         <div class="modal-actions">
           <button class="secondary-button" id="menuButton">Цэс рүү</button>
           <button class="primary-button" id="againButton">Дахин тоглох</button>
@@ -726,18 +2155,51 @@
       </div>
     </div>
 
-    <div class="overlay" id="skinOverlay">
+    <div class="overlay" id="skinOverlay" role="dialog" aria-modal="true" aria-labelledby="skinTitle">
       <div class="modal">
         <div class="hero-kicker">Батартай хувирах</div>
-        <h2>Онгоц сонгох</h2>
+        <h2 id="skinTitle">Онгоц сонгох</h2>
         <p>Дүрээ сонгоод тулааныг эхлүүлээрэй.</p>
         <div class="skin-grid" id="skinGrid">
-          <button class="skin-card selected" data-skin="0"><div class="skin-orb"></div><strong>Цэнхэр</strong></button>
-          <button class="skin-card" data-skin="1"><div class="skin-orb"></div><strong>Ягаан</strong></button>
-          <button class="skin-card" data-skin="2"><div class="skin-orb"></div><strong>Ногоон</strong></button>
+          <button class="skin-card selected" data-skin="0" aria-pressed="true"><div class="skin-orb"></div><strong>Цэнхэр</strong></button>
+          <button class="skin-card" data-skin="1" aria-pressed="false"><div class="skin-orb"></div><strong>Ягаан</strong></button>
+          <button class="skin-card" data-skin="2" aria-pressed="false"><div class="skin-orb"></div><strong>Ногоон</strong></button>
         </div>
         <div class="modal-actions">
           <button class="primary-button" id="closeSkinButton">Болсон</button>
+        </div>
+      </div>
+    </div>
+    <div class="overlay" id="statsOverlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+      <div class="modal">
+        <div class="hero-kicker">Таны статистик</div>
+        <h2 id="statsTitle">Амжилт</h2>
+        <div class="stats-grid extra">
+          <div class="stat-box"><small>Нийт оноо</small><strong id="totalScore">0</strong></div>
+          <div class="stat-box"><small>Устгасан</small><strong id="totalDestroyed">0</strong></div>
+          <div class="stat-box"><small>Шилдэг combo</small><strong id="statsBestCombo">0</strong></div>
+          <div class="stat-box"><small>Шилдэг WPM</small><strong id="statsBestWpm">0</strong></div>
+        </div>
+        <div class="achievement-grid" id="achievementGrid"></div>
+        <div class="leaderboard" id="leaderboard"></div>
+        <div class="modal-actions">
+          <button class="primary-button" id="closeStatsButton">Болсон</button>
+        </div>
+      </div>
+    </div>
+    <div class="overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <div class="modal">
+        <div class="hero-kicker">Тоглогчийн профайл</div>
+        <h2 id="profileTitle">Нэрээ оруул</h2>
+        <p>Таны нэр leaderboard-д харагдана.</p>
+        <div class="profile-form">
+          <label for="usernameInput">Username</label>
+          <input class="profile-input" id="usernameInput" maxlength="18" autocomplete="nickname"
+            placeholder="Жишээ: Munkhjin" aria-label="Хэрэглэгчийн нэр">
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-button" id="closeProfileButton">Цуцлах</button>
+          <button class="primary-button" id="saveProfileButton">Хадгалах</button>
         </div>
       </div>
     </div>
@@ -755,12 +2217,15 @@
     const levelBadge = document.getElementById("levelBadge");
     const resultOverlay = document.getElementById("resultOverlay");
     const skinOverlay = document.getElementById("skinOverlay");
+    const bossAlert = document.getElementById("bossAlert");
 
     let selectedLevel = 1;
+    let selectedSpeed = 0.72;
     let enemies = [];
     let spawnTimer = null;
     let raf = null;
     let endTimer = null;
+    let bossAlertTimer = null;
     let score = 0;
     let totalKeys = 0;
     let correctKeys = 0;
@@ -770,6 +2235,480 @@
     let running = false;
     let soundEnabled = true;
     let audioContext = null;
+    let combo = 0;
+    let bestCombo = 0;
+    let bestScore = Number(localStorage.getItem("cyrillicBattleBest") || 0);
+    let selectedLanguage = "mn";
+    let paused = false;
+    let pausedAt = 0;
+    let remainingDuration = 0;
+    let endDeadline = 0;
+    let username = localStorage.getItem("cyrillicBattleUsername") || "";
+    let testDuration = 30;
+    let testStartedAt = 0;
+    let testTimer = null;
+    let testText = "";
+    let testFinished = false;
+    let raceDuration = 30;
+    let raceSession = null;
+    let raceInterval = null;
+    let raceSyncBusy = false;
+    let raceSyncAgain = false;
+    let raceText = "";
+
+    const languageNames = {
+      mn: "Монгол кирилл", kk: "Қазақ кирилл", bx: "Буряад кирилл",
+      en: "English", zh: "简体中文", de: "Deutsch", ko: "한국어"
+    };
+    const germanAsciiMap = { ä: "ae", ö: "oe", ü: "ue", ß: "ss", Ä: "Ae", Ö: "Oe", Ü: "Ue", ẞ: "SS" };
+
+    function toGermanAscii(value) {
+      return [...value].map((character) => germanAsciiMap[character] || character).join("");
+    }
+
+    function isGermanTextMatch(target, typed, allowGermanAscii = selectedLanguage === "de") {
+      return target === typed || (allowGermanAscii && toGermanAscii(target) === typed);
+    }
+
+    function typingTargetReached(target, typed, allowGermanAscii = selectedLanguage === "de") {
+      if (target.startsWith(typed)) return typed.length >= target.length;
+      const asciiTarget = toGermanAscii(target);
+      if (allowGermanAscii && asciiTarget.startsWith(typed)) return typed.length >= asciiTarget.length;
+      return typed.length >= Math.max(target.length, allowGermanAscii ? asciiTarget.length : target.length);
+    }
+
+    function germanWordPrefixLength(word, typed) {
+      if (word.startsWith(typed)) return [...typed].length;
+      const asciiWord = toGermanAscii(word);
+      if (!asciiWord.startsWith(typed)) return -1;
+      let offset = 0;
+      let matchedCharacters = 0;
+      for (const character of word) {
+        const token = germanAsciiMap[character] || character;
+        if (offset + token.length > typed.length) break;
+        if (typed.slice(offset, offset + token.length) !== token) return -1;
+        offset += token.length;
+        matchedCharacters++;
+        if (offset === typed.length) return matchedCharacters;
+      }
+      return matchedCharacters;
+    }
+
+    function getStats() {
+      const stats = JSON.parse(localStorage.getItem("cyrillicBattleStats") || '{"totalScore":0,"totalDestroyed":0,"bestCombo":0,"bestWpm":0,"highestLevel":1,"leaderboard":[],"achievements":[]}');
+      stats.username = username;
+      return stats;
+    }
+
+    function saveStats(stats) {
+      localStorage.setItem("cyrillicBattleStats", JSON.stringify(stats));
+    }
+
+    function setView(viewId) {
+      if (running) return;
+      document.querySelectorAll(".screen").forEach((screen) => screen.classList.toggle("active", screen.id === viewId));
+      document.querySelectorAll(".mode-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.view === viewId));
+      document.querySelector(".app").classList.remove("in-game");
+      if (viewId === "typingTestScreen") resetTypingTest();
+      if (viewId === "raceScreen") {
+        loadRaceLeaderboard();
+        if (raceSession) startRacePolling();
+      } else if (raceInterval) {
+        clearInterval(raceInterval);
+        raceInterval = null;
+      }
+    }
+
+    document.querySelectorAll(".mode-tab").forEach((tab) => {
+      tab.addEventListener("click", () => setView(tab.dataset.view));
+    });
+
+    document.querySelectorAll("[data-test-duration]").forEach((button) => {
+      button.addEventListener("click", () => {
+        testDuration = Number(button.dataset.testDuration);
+        document.querySelectorAll("[data-test-duration]").forEach((item) => item.classList.toggle("selected", item === button));
+        resetTypingTest();
+      });
+    });
+
+    document.querySelectorAll("[data-race-duration]").forEach((button) => {
+      button.addEventListener("click", () => {
+        raceDuration = Number(button.dataset.raceDuration);
+        document.querySelectorAll("[data-race-duration]").forEach((item) => item.classList.toggle("selected", item === button));
+      });
+    });
+
+    document.getElementById("restartTestButton").addEventListener("click", resetTypingTest);
+    document.getElementById("typeTestInput").addEventListener("input", updateTypingTest);
+
+    function createTestText() {
+      const source = getLanguageWords(1);
+      if (!source?.length) return "";
+      const words = Array.from({ length: 100 }, () => source[Math.floor(Math.random() * source.length)]);
+      return words.join(selectedLanguage === "zh" ? "" : " ");
+    }
+
+    function resetTypingTest() {
+      if (testTimer) clearInterval(testTimer);
+      testTimer = null;
+      testStartedAt = 0;
+      testFinished = false;
+      testText = createTestText();
+      const input = document.getElementById("typeTestInput");
+      input.value = "";
+      input.disabled = false;
+      input.maxLength = Math.max(testText.length, toGermanAscii(testText).length);
+      document.getElementById("testLanguageLabel").textContent = selectedLanguage.toUpperCase();
+      document.getElementById("testTimer").textContent = testDuration;
+      document.getElementById("testWpm").textContent = "0";
+      document.getElementById("testAccuracy").textContent = "100%";
+      document.getElementById("testResult").textContent = selectedLanguage === "de"
+        ? "ä=ae · ö=oe · ü=ue · ß=ss · Бичиж эхлэхэд хугацаа эхэлнэ."
+        : "Бичиж эхлэхэд хугацаа автоматаар эхэлнэ.";
+      renderTypingText("typingPrompt", testText, "");
+      if (document.getElementById("typingTestScreen").classList.contains("active")) input.focus();
+    }
+
+    function renderTypingText(elementId, target, typed, allowGermanAscii = selectedLanguage === "de") {
+      const container = document.getElementById(elementId);
+      const fragment = document.createDocumentFragment();
+      const targetCharacters = [...target];
+      const typedCharacters = [...typed];
+      const useGermanAscii = allowGermanAscii && !target.startsWith(typed) && toGermanAscii(target).startsWith(typed);
+      let typedOffset = 0;
+      for (const targetCharacter of targetCharacters) {
+        const character = document.createElement("span");
+        character.textContent = targetCharacter;
+        const token = useGermanAscii ? germanAsciiMap[targetCharacter] || targetCharacter : targetCharacter;
+        const typedSegment = typedCharacters.slice(typedOffset, typedOffset + token.length).join("");
+        if (typedSegment) {
+          if (typedSegment === token) character.className = "correct";
+          else if (token.startsWith(typedSegment) && typedOffset + typedSegment.length === typedCharacters.length) character.className = "current";
+          else character.className = "incorrect";
+          typedOffset += typedSegment.length;
+        } else if (typedOffset === typedCharacters.length) {
+          character.className = "current";
+        }
+        fragment.appendChild(character);
+      }
+      container.replaceChildren(fragment);
+    }
+
+    function typingMetrics(target, typed, elapsedMs, allowGermanAscii = selectedLanguage === "de") {
+      const candidates = allowGermanAscii ? [target, toGermanAscii(target)] : [target];
+      let correct = 0;
+      for (const candidate of candidates) {
+        let candidateCorrect = 0;
+        const expectedCharacters = [...candidate];
+        const typedCharacters = [...typed];
+        for (let index = 0; index < typedCharacters.length; index++) {
+          if (typedCharacters[index] === expectedCharacters[index]) candidateCorrect++;
+        }
+        correct = Math.max(correct, candidateCorrect);
+      }
+      const typedLength = [...typed].length;
+      const accuracy = typedLength ? Math.round(correct / typedLength * 100) : 100;
+      const minutes = Math.max(elapsedMs / 60000, 1 / 120);
+      return { correct, accuracy, wpm: Math.round(correct / 5 / minutes) };
+    }
+
+    function updateTypingTest() {
+      if (testFinished) return;
+      const input = document.getElementById("typeTestInput");
+      const typed = input.value;
+      if (typed.length && !testStartedAt) {
+        testStartedAt = performance.now();
+        testTimer = setInterval(tickTypingTest, 100);
+      }
+      renderTypingText("typingPrompt", testText, typed);
+      const elapsed = testStartedAt ? performance.now() - testStartedAt : 0;
+      const metrics = typingMetrics(testText, typed, elapsed);
+      document.getElementById("testWpm").textContent = metrics.wpm;
+      document.getElementById("testAccuracy").textContent = `${metrics.accuracy}%`;
+      if (typingTargetReached(testText, typed)) finishTypingTest();
+    }
+
+    function tickTypingTest() {
+      const elapsed = performance.now() - testStartedAt;
+      const remaining = Math.max(0, testDuration - Math.floor(elapsed / 1000));
+      document.getElementById("testTimer").textContent = remaining;
+      const typed = document.getElementById("typeTestInput").value;
+      const metrics = typingMetrics(testText, typed, elapsed);
+      document.getElementById("testWpm").textContent = metrics.wpm;
+      if (!remaining) finishTypingTest();
+    }
+
+    function finishTypingTest() {
+      if (testFinished) return;
+      testFinished = true;
+      if (testTimer) clearInterval(testTimer);
+      testTimer = null;
+      const typed = document.getElementById("typeTestInput").value;
+      const elapsed = testStartedAt ? Math.min(performance.now() - testStartedAt, testDuration * 1000) : 0;
+      const metrics = typingMetrics(testText, typed, elapsed);
+      document.getElementById("testTimer").textContent = "0";
+      document.getElementById("testWpm").textContent = metrics.wpm;
+      document.getElementById("testAccuracy").textContent = `${metrics.accuracy}%`;
+      document.getElementById("testResult").textContent = `Дууслаа · ${metrics.wpm} WPM · ${metrics.accuracy}% нарийвчлал`;
+      document.getElementById("typeTestInput").disabled = true;
+      const previousBest = Number(localStorage.getItem("typingTestBestWpm") || 0);
+      if (metrics.wpm > previousBest) localStorage.setItem("typingTestBestWpm", String(metrics.wpm));
+    }
+
+    document.getElementById("createRaceButton").addEventListener("click", createRace);
+    document.getElementById("joinRaceButton").addEventListener("click", joinRace);
+    document.getElementById("startRaceButton").addEventListener("click", startRace);
+    document.getElementById("copyRaceCodeButton").addEventListener("click", copyRaceCode);
+    document.getElementById("leaveRaceButton").addEventListener("click", leaveRace);
+    document.getElementById("raceInput").addEventListener("input", updateRaceInput);
+
+    async function raceRequest(path, payload) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      return data;
+    }
+
+    function requireNickname() {
+      if (username.trim()) return true;
+      document.getElementById("raceNotice").textContent = "Уралдаанд орохын тулд эхлээд nickname тохируулна уу.";
+      openProfile();
+      return false;
+    }
+
+    async function createRace() {
+      if (!requireNickname()) return;
+      try {
+        const room = await raceRequest("/api/races/create", {
+          name: username,
+          language: selectedLanguage,
+          duration: raceDuration
+        });
+        setRaceSession(room);
+      } catch (error) {
+        document.getElementById("raceNotice").textContent = error.message;
+      }
+    }
+
+    async function joinRace() {
+      if (!requireNickname()) return;
+      const code = document.getElementById("joinRaceCode").value.trim().toUpperCase();
+      if (!code) {
+        document.getElementById("raceNotice").textContent = "Найзынхаа өрөөний кодыг оруулна уу.";
+        return;
+      }
+      try {
+        const room = await raceRequest("/api/races/join", { name: username, code });
+        setRaceSession(room);
+      } catch (error) {
+        document.getElementById("raceNotice").textContent = error.message;
+      }
+    }
+
+    function setRaceSession(room) {
+      raceSession = { code: room.code, token: room.token, playerId: room.playerId, hostId: room.hostId, language: room.language };
+      raceText = room.text;
+      document.getElementById("raceNotice").textContent = room.language === "de"
+        ? "Deutsch: ä=ae · ö=oe · ü=ue · ß=ss. Найздаа өрөөний кодыг явуул."
+        : "Найздаа 6 тэмдэгттэй өрөөний кодыг явуул.";
+      document.getElementById("raceRoom").classList.add("open");
+      document.getElementById("raceRoomCode").textContent = room.code;
+      const input = document.getElementById("raceInput");
+      input.value = "";
+      input.maxLength = Math.max(raceText.length, (room.asciiText || raceText).length);
+      input.disabled = true;
+      renderTypingText("racePrompt", raceText, "", room.language === "de");
+      updateRaceRoom(room);
+      startRacePolling();
+    }
+
+    function startRacePolling() {
+      if (!raceSession) return;
+      if (raceInterval) clearInterval(raceInterval);
+      pollRaceRoom();
+      raceInterval = setInterval(pollRaceRoom, 700);
+    }
+
+    async function pollRaceRoom() {
+      if (!raceSession) return;
+      try {
+        const response = await fetch(`/api/races/${encodeURIComponent(raceSession.code)}?token=${encodeURIComponent(raceSession.token)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        updateRaceRoom(data);
+      } catch (error) {
+        document.getElementById("raceNotice").textContent = error.message;
+      }
+    }
+
+    function updateRaceRoom(room) {
+      raceText = room.text;
+      const allowGermanAscii = room.language === "de";
+      const input = document.getElementById("raceInput");
+      const maximumLength = Math.max(raceText.length, (room.asciiText || raceText).length);
+      if (input.maxLength !== maximumLength) input.maxLength = maximumLength;
+      const roster = document.getElementById("raceRacers");
+      roster.replaceChildren();
+      room.players.forEach((player) => {
+        const row = document.createElement("div");
+        row.className = "race-racer";
+        const name = document.createElement("span");
+        name.textContent = player.name + (player.id === room.hostId ? " ★" : "");
+        const progress = document.createElement("div");
+        progress.className = "race-progress";
+        const fill = document.createElement("span");
+        fill.style.width = `${Math.min(100, player.progressPercent ?? player.progress / raceText.length * 100)}%`;
+        progress.appendChild(fill);
+        const metric = document.createElement("span");
+        metric.className = "race-metric";
+        metric.textContent = player.finished ? `${player.wpm} WPM · Дууссан` : `${player.wpm} WPM`;
+        row.append(name, progress, metric);
+        roster.appendChild(row);
+      });
+
+      const isHost = room.playerId === room.hostId;
+      const localPlayer = room.players.find((player) => player.id === room.playerId);
+      const startButton = document.getElementById("startRaceButton");
+      startButton.hidden = !isHost;
+      startButton.disabled = room.status !== "waiting" || room.players.length < 2;
+      const prompt = document.getElementById("racePrompt");
+      const previousStatus = prompt.dataset.status || "";
+      prompt.dataset.status = room.status;
+      document.getElementById("raceRoomCode").textContent = room.code;
+      prompt.hidden = room.status !== "running" && room.status !== "finished";
+
+      if (room.status === "waiting") {
+        document.getElementById("raceStatus").textContent = `${room.players.length}/${8} тоглогч · ${isHost ? "хоёроос дээш бол эхлүүлнэ" : "үүсгэгчийг хүлээж байна"}`;
+        input.disabled = true;
+        input.placeholder = "Уралдаан эхлэхийг хүлээнэ үү...";
+      } else if (room.status === "countdown") {
+        const seconds = Math.max(1, Math.ceil(room.startedAt - Date.now() / 1000));
+        document.getElementById("raceStatus").textContent = `Эхлэхэд ${seconds}…`;
+        input.disabled = true;
+        input.placeholder = "Бэлэн бай...";
+      } else if (room.status === "running") {
+        const remaining = Math.max(0, Math.ceil(room.duration - (Date.now() / 1000 - room.startedAt)));
+        document.getElementById("raceStatus").textContent = `Үлдсэн хугацаа: ${remaining} сек`;
+        input.disabled = Boolean(localPlayer?.finished);
+        if (localPlayer?.finished) input.placeholder = "Та барианд орлоо. Найзуудаа хүлээж байна...";
+        input.placeholder = "Текстийг яг хэвээр нь шив...";
+        prompt.hidden = false;
+        if (previousStatus !== "running" && document.activeElement !== input) input.focus();
+      } else {
+        const winner = room.players[0];
+        document.getElementById("raceStatus").textContent = winner ? `Уралдаан дууслаа · ${winner.name} тэргүүлж байна` : "Уралдаан дууслаа";
+        input.disabled = true;
+        prompt.hidden = false;
+        loadRaceLeaderboard();
+      }
+      renderTypingText("racePrompt", raceText, input.value, allowGermanAscii);
+    }
+
+    async function updateRaceInput() {
+      if (!raceSession) return;
+      const input = document.getElementById("raceInput");
+      renderTypingText("racePrompt", raceText, input.value, raceSession.language === "de");
+      if (raceSyncBusy) {
+        raceSyncAgain = true;
+        return;
+      }
+      raceSyncBusy = true;
+      try {
+        await raceRequest("/api/races/progress", {
+          code: raceSession.code,
+          token: raceSession.token,
+          typed: input.value
+        });
+      } catch (error) {
+        document.getElementById("raceNotice").textContent = error.message;
+      } finally {
+        raceSyncBusy = false;
+        if (raceSyncAgain) {
+          raceSyncAgain = false;
+          updateRaceInput();
+        }
+      }
+    }
+
+    async function startRace() {
+      if (!raceSession) return;
+      try {
+        await raceRequest("/api/races/start", {
+          code: raceSession.code,
+          token: raceSession.token
+        });
+        document.getElementById("raceNotice").textContent = "Амжилт хүсье!";
+        pollRaceRoom();
+      } catch (error) {
+        document.getElementById("raceNotice").textContent = error.message;
+      }
+    }
+
+    async function copyRaceCode() {
+      if (!raceSession) return;
+      try {
+        await navigator.clipboard.writeText(raceSession.code);
+        document.getElementById("raceNotice").textContent = "Өрөөний код хуулагдлаа.";
+      } catch (error) {
+        document.getElementById("raceNotice").textContent = `Код: ${raceSession.code}`;
+      }
+    }
+
+    function leaveRace() {
+      if (raceInterval) clearInterval(raceInterval);
+      raceInterval = null;
+      raceSession = null;
+      raceText = "";
+      document.getElementById("raceRoom").classList.remove("open");
+      document.getElementById("raceInput").value = "";
+      document.getElementById("raceInput").disabled = true;
+      document.getElementById("raceNotice").textContent = "Өрөөнөөс гарлаа.";
+      loadRaceLeaderboard();
+    }
+
+    async function loadRaceLeaderboard() {
+      try {
+        const response = await fetch("/api/races/leaderboard");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const board = document.getElementById("globalRaceLeaderboard");
+        board.replaceChildren();
+        if (!data.results.length) {
+          const empty = document.createElement("div");
+          empty.className = "leaderboard-row";
+          const rank = document.createElement("span");
+          rank.textContent = "—";
+          const message = document.createElement("span");
+          message.textContent = "Одоогоор үр дүн алга";
+          const metric = document.createElement("strong");
+          metric.textContent = "WPM";
+          empty.append(rank, message, metric);
+          board.appendChild(empty);
+          return;
+        }
+        data.results.forEach((result, index) => {
+          const row = document.createElement("div");
+          row.className = "leaderboard-row";
+          const rank = document.createElement("span");
+          rank.textContent = String(index + 1);
+          const name = document.createElement("span");
+          name.textContent = `${result.name} · ${result.language.toUpperCase()} · ${result.accuracy}%`;
+          const wpm = document.createElement("strong");
+          wpm.textContent = `${result.wpm} WPM`;
+          row.append(rank, name, wpm);
+          board.appendChild(row);
+        });
+      } catch (error) {
+        document.getElementById("raceNotice").textContent = `Leaderboard ачаалсангүй: ${error.message}`;
+      }
+    }
+
+
+    document.getElementById("bestScore").textContent = bestScore;
 
     async function loadGameData() {
       const startButton = document.getElementById("startButton");
@@ -782,6 +2721,10 @@
         wordSets = data.wordSets;
         levelConfig = data.levels;
         startButton.disabled = false;
+        updateProfileUI();
+        updateUnlocks();
+        updateDailyTitle();
+        resetTypingTest();
       } catch (error) {
         console.error("Тоглоомын өгөгдөл ачаалж чадсангүй:", error);
         loadError.textContent = "Тоглоомын өгөгдөл ачаалж чадсангүй. Python серверээ дахин асаагаад хуудсыг шинэчилнэ үү.";
@@ -794,9 +2737,42 @@
     document.querySelectorAll(".level-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         if (chip.classList.contains("locked")) return;
-        document.querySelectorAll(".level-chip").forEach((item) => item.classList.remove("selected"));
+        document.querySelectorAll(".level-chip").forEach((item) => {
+          item.classList.remove("selected");
+          item.setAttribute("aria-pressed", "false");
+        });
         chip.classList.add("selected");
+        chip.setAttribute("aria-pressed", "true");
         selectedLevel = Number(chip.dataset.level);
+      });
+    });
+
+    document.querySelectorAll(".speed-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".speed-chip").forEach((item) => {
+          item.classList.remove("selected");
+          item.setAttribute("aria-pressed", "false");
+        });
+        chip.classList.add("selected");
+        chip.setAttribute("aria-pressed", "true");
+        selectedSpeed = Number(chip.dataset.speed);
+      });
+    });
+
+    document.querySelectorAll(".language-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".language-chip").forEach((item) => {
+          item.classList.remove("selected");
+          item.setAttribute("aria-pressed", "false");
+        });
+        chip.classList.add("selected");
+        chip.setAttribute("aria-pressed", "true");
+        selectedLanguage = chip.dataset.language;
+        const documentLanguages = { mn: "mn", kk: "kk", bx: "bua", en: "en", zh: "zh-CN", de: "de", ko: "ko" };
+        document.documentElement.lang = documentLanguages[selectedLanguage];
+        document.getElementById("languageName").textContent = languageNames[selectedLanguage];
+        updateDailyTitle();
+        if (document.getElementById("typingTestScreen").classList.contains("active")) resetTypingTest();
       });
     });
 
@@ -805,6 +2781,18 @@
     document.getElementById("menuButton").addEventListener("click", showMenu);
     document.getElementById("skinButton").addEventListener("click", () => skinOverlay.classList.add("open"));
     document.getElementById("closeSkinButton").addEventListener("click", () => skinOverlay.classList.remove("open"));
+    document.getElementById("statsButton").addEventListener("click", openStats);
+    document.getElementById("closeStatsButton").addEventListener("click", () => document.getElementById("statsOverlay").classList.remove("open"));
+    document.getElementById("profileButton").addEventListener("click", openProfile);
+    document.getElementById("closeProfileButton").addEventListener("click", () => document.getElementById("profileOverlay").classList.remove("open"));
+    document.getElementById("saveProfileButton").addEventListener("click", saveProfile);
+    document.getElementById("dailyButton").addEventListener("click", startDailyChallenge);
+    document.getElementById("pauseButton").addEventListener("click", pauseGame);
+    document.getElementById("resumeButton").addEventListener("click", resumeGame);
+    document.getElementById("pauseMenuButton").addEventListener("click", () => {
+      document.getElementById("pauseOverlay").classList.remove("open");
+      showMenu();
+    });
     document.getElementById("soundButton").addEventListener("click", (event) => {
       soundEnabled = !soundEnabled;
       event.currentTarget.textContent = soundEnabled ? "♪" : "×";
@@ -812,8 +2800,12 @@
 
     document.querySelectorAll(".skin-card").forEach((card) => {
       card.addEventListener("click", () => {
-        document.querySelectorAll(".skin-card").forEach((item) => item.classList.remove("selected"));
+        document.querySelectorAll(".skin-card").forEach((item) => {
+          item.classList.remove("selected");
+          item.setAttribute("aria-pressed", "false");
+        });
         card.classList.add("selected");
+        card.setAttribute("aria-pressed", "true");
         const colors = [
           "linear-gradient(135deg, #7fe8ff 0%, #748cff 52%, #51469f 100%)",
           "linear-gradient(135deg, #ffbd72 0%, #ff6e9e 52%, #8c4ba8 100%)",
@@ -829,19 +2821,194 @@
       totalKeys += newCharacters;
 
       const matching = enemies
-        .filter((enemy) => enemy.word.startsWith(value) && !enemy.element.classList.contains("hit"))
+        .filter((enemy) => (selectedLanguage === "de"
+          ? germanWordPrefixLength(enemy.word, value) >= 0
+          : enemy.word.startsWith(value)) && !enemy.element.classList.contains("hit"))
         .sort((a, b) => b.y - a.y);
 
-      enemies.forEach((enemy) => enemy.element.classList.remove("targeted"));
+      enemies.forEach((enemy) => {
+        enemy.element.classList.remove("targeted");
+        enemy.element.querySelectorAll(".enemy-letter").forEach((letter) => letter.classList.remove("typed"));
+      });
+      typeInput.classList.remove("valid", "invalid", "error");
       if (matching.length) {
-        matching[0].element.classList.add("targeted");
+        const target = matching[0];
+        target.element.classList.add("targeted");
+        const matchedLength = selectedLanguage === "de"
+          ? germanWordPrefixLength(target.word, value)
+          : [...value].length;
+        [...target.element.querySelectorAll(".enemy-letter")]
+          .slice(0, matchedLength)
+          .forEach((letter) => letter.classList.add("typed"));
         correctKeys += newCharacters;
+        if (value) typeInput.classList.add("valid");
+      } else if (value) {
+        typeInput.classList.add("invalid");
       }
       previousInputLength = value.length;
 
-      const exact = enemies.find((enemy) => enemy.word === value && !enemy.element.classList.contains("hit"));
+      const exact = enemies.find((enemy) => isGermanTextMatch(enemy.word, value) && !enemy.element.classList.contains("hit"));
       if (exact) shootEnemy(exact);
     });
+
+    typeInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const value = typeInput.value.trim();
+      if (!value) return;
+      const exact = enemies.find((enemy) => isGermanTextMatch(enemy.word, value) && !enemy.element.classList.contains("hit"));
+      if (!exact) {
+        typeInput.classList.remove("error");
+        void typeInput.offsetWidth;
+        typeInput.classList.add("error");
+        resetCombo();
+        playTone(110, .06);
+      }
+    });
+
+    function updateUnlocks() {
+      const stats = getStats();
+      const chips = document.querySelectorAll(".level-chip");
+      chips.forEach((chip) => {
+        const level = Number(chip.dataset.level);
+        const unlocked = level === 1 || (level === 2 && stats.highestLevel >= 2) || (level === 3 && stats.highestLevel >= 3);
+        chip.classList.toggle("locked", !unlocked);
+        chip.setAttribute("aria-disabled", String(!unlocked));
+      });
+    }
+
+    function updateDailyTitle() {
+      const today = new Date();
+      const seed = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
+      if (!wordSets) return;
+      const words = selectedLanguage === "mn"
+        ? wordSets["1"]
+        : wordSets[selectedLanguage]["1"];
+      const word = words.length ? words[seed % words.length] : "baatar";
+      document.getElementById("dailyTitle").textContent = `${today.toLocaleDateString("mn-MN")} · “${word}”`;
+    }
+
+    function getLanguageWords(level) {
+      return selectedLanguage === "mn"
+        ? wordSets[String(level)]
+        : wordSets[selectedLanguage][String(level)];
+    }
+
+    function startDailyChallenge() {
+      if (!wordSets || !levelConfig) return;
+      selectedLevel = 2;
+      document.querySelectorAll(".level-chip").forEach((item) => item.classList.remove("selected"));
+      const middleChip = document.querySelector('[data-level="2"]');
+      if (middleChip.classList.contains("locked")) {
+        selectedLevel = 1;
+      } else {
+        middleChip.classList.add("selected");
+        middleChip.setAttribute("aria-pressed", "true");
+      }
+      startGame();
+    }
+
+    function updateProfileUI() {
+      const displayName = username.trim() || "Хэрэглэгч";
+      document.getElementById("profileName").textContent = displayName;
+      document.getElementById("profileAvatar").textContent = [...displayName][0]?.toUpperCase() || "?";
+    }
+
+    function openProfile() {
+      document.getElementById("usernameInput").value = username;
+      document.getElementById("profileOverlay").classList.add("open");
+      document.getElementById("usernameInput").focus();
+    }
+
+    function saveProfile() {
+      const nextName = document.getElementById("usernameInput").value.trim();
+      if (!nextName) {
+        document.getElementById("usernameInput").classList.add("error");
+        document.getElementById("usernameInput").focus();
+        return;
+      }
+      username = nextName.slice(0, 18);
+      localStorage.setItem("cyrillicBattleUsername", username);
+      const stats = getStats();
+      stats.leaderboard = stats.leaderboard.map((entry) => ({
+        ...entry,
+        username: entry.username || username
+      }));
+      saveStats(stats);
+      updateProfileUI();
+      document.getElementById("profileOverlay").classList.remove("open");
+      openStats();
+    }
+
+    function openStats() {
+      const stats = getStats();
+      document.getElementById("totalScore").textContent = stats.totalScore;
+      document.getElementById("totalDestroyed").textContent = stats.totalDestroyed;
+      document.getElementById("statsBestCombo").textContent = stats.bestCombo;
+      document.getElementById("statsBestWpm").textContent = stats.bestWpm;
+
+      const achievements = [
+        ["⚔", "Анхны ялалт", "Нэгдүгээр мангас устгана", stats.totalDestroyed >= 1],
+        ["🔥", "Combo мастер", "Combo 10 хүрнэ", stats.bestCombo >= 10],
+        ["🏆", "Онц өндөр оноо", "1000 оноо хүрнэ", stats.totalScore >= 1000],
+        ["⌨", "Гарын дасгал", "30 WPM хүрнэ", stats.bestWpm >= 30]
+      ];
+      const grid = document.getElementById("achievementGrid");
+      grid.replaceChildren();
+      achievements.forEach(([icon,title,detail,unlocked]) => {
+        const card = document.createElement("div");
+        card.className = `achievement${unlocked ? " unlocked" : ""}`;
+        card.innerHTML = `<span class="achievement-icon">${icon}</span><div><strong>${title}</strong><small>${detail}</small></div>`;
+        grid.appendChild(card);
+      });
+
+      const board = document.getElementById("leaderboard");
+      board.replaceChildren();
+      if (stats.leaderboard.length) {
+        const heading = document.createElement("div");
+        heading.className = "leaderboard-row";
+        heading.innerHTML = "<span>#</span><span>Leaderboard</span><strong>Оноо</strong>";
+        board.appendChild(heading);
+      }
+      stats.leaderboard.forEach((entry, index) => {
+        const row = document.createElement("div");
+        row.className = "leaderboard-row";
+        const safeName = String(entry.username || "Хэрэглэгч").replace(/[&<>"']/g, "");
+        row.innerHTML = `<span>${index + 1}</span><span>${safeName} · Түвшин ${entry.level} · ${entry.rank}</span><strong>${entry.score}</strong>`;
+        board.appendChild(row);
+      });
+      if (!stats.leaderboard.length) {
+        const row = document.createElement("div");
+        row.className = "leaderboard-row";
+        row.innerHTML = "<span>—</span><span>Тоглолт үгүй байна</span><strong>0</strong>";
+        board.appendChild(row);
+      }
+      document.getElementById("statsOverlay").classList.add("open");
+    }
+
+    function pauseGame() {
+      if (!running || paused) return;
+      paused = true;
+      pausedAt = performance.now();
+      remainingDuration = Math.max(0, endDeadline - pausedAt);
+      clearTimers();
+      document.getElementById("pauseOverlay").classList.add("open");
+      typeInput.blur();
+    }
+
+    function resumeGame() {
+      if (!paused) return;
+      paused = false;
+      document.getElementById("pauseOverlay").classList.remove("open");
+      endDeadline = performance.now() + remainingDuration;
+      endTimer = setTimeout(() => finishGame(true), remainingDuration);
+      const config = levelConfig[selectedLevel];
+      if (selectedLevel !== 3) {
+        spawnTimer = setInterval(spawnEnemy, Math.round(config.spawn / selectedSpeed));
+      }
+      raf = requestAnimationFrame(updateEnemies);
+      typeInput.focus();
+    }
 
     function startGame() {
       if (!wordSets || !levelConfig) return;
@@ -853,22 +3020,41 @@
       correctKeys = 0;
       previousInputLength = 0;
       destroyed = 0;
+      combo = 0;
+      bestCombo = 0;
       running = true;
       startedAt = performance.now();
+      paused = false;
+      remainingDuration = 0;
 
       scoreValue.textContent = "0";
       accuracyValue.textContent = "100%";
+      document.getElementById("comboValue").textContent = "0";
       levelBadge.textContent = selectedLevel;
+      document.getElementById("germanAliasHint").hidden = selectedLanguage !== "de";
       typeInput.value = "";
       typeInput.classList.remove("error");
       resultOverlay.classList.remove("open");
       menuScreen.classList.remove("active");
       gameScreen.classList.add("active");
+      document.querySelector(".app").classList.add("in-game");
+      gameScreen.classList.remove("boss-stage");
+      bossAlert.classList.remove("show");
       typeInput.focus();
 
-      spawnEnemy();
+      if (selectedLevel === 3) {
+        gameScreen.classList.add("boss-stage");
+        bossAlert.classList.add("show");
+        bossAlertTimer = setTimeout(() => bossAlert.classList.remove("show"), 1800);
+        spawnBoss();
+      } else {
+        spawnEnemy();
+      }
       const config = levelConfig[selectedLevel];
-      spawnTimer = setInterval(spawnEnemy, config.spawn);
+      if (selectedLevel !== 3) {
+        spawnTimer = setInterval(spawnEnemy, Math.round(config.spawn / selectedSpeed));
+      }
+      endDeadline = performance.now() + config.duration;
       endTimer = setTimeout(() => finishGame(true), config.duration);
       raf = requestAnimationFrame(updateEnemies);
     }
@@ -877,7 +3063,9 @@
       if (spawnTimer) clearInterval(spawnTimer);
       if (endTimer) clearTimeout(endTimer);
       if (raf) cancelAnimationFrame(raf);
+      if (bossAlertTimer) clearTimeout(bossAlertTimer);
       spawnTimer = endTimer = raf = null;
+      bossAlertTimer = null;
     }
 
     function showMenu() {
@@ -886,23 +3074,90 @@
       enemies.forEach((enemy) => enemy.element.remove());
       enemies = [];
       resultOverlay.classList.remove("open");
+      gameScreen.classList.remove("boss-stage");
+      bossAlert.classList.remove("show");
       gameScreen.classList.remove("active");
       menuScreen.classList.add("active");
+      document.querySelector(".app").classList.remove("in-game");
+      document.querySelectorAll(".mode-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.view === "menuScreen"));
     }
 
     function spawnEnemy() {
       if (!running) return;
-      const words = wordSets[selectedLevel];
+      const words = getLanguageWords(selectedLevel);
       const word = words[Math.floor(Math.random() * words.length)];
-      const element = document.createElement("div");
-      element.className = "enemy";
-      element.textContent = word;
+      const element = createEnemyElement(word);
       const padding = window.innerWidth < 760 ? 48 : 80;
       const x = padding + Math.random() * (window.innerWidth - padding * 2);
       element.style.left = `${x}px`;
       element.style.top = "-60px";
       gameField.appendChild(element);
-      enemies.push({ element, word, x, y: -60, age: 0 });
+      enemies.push({ element, word, x, y: -60, age: 0, hp: 1, boss: false });
+    }
+
+    function spawnBoss() {
+      if (!running) return;
+      const words = getLanguageWords(selectedLevel);
+      const word = words[Math.floor(Math.random() * words.length)];
+      const element = createEnemyElement(word, true);
+      const x = gameField.clientWidth / 2;
+      element.style.left = `${x}px`;
+      element.style.top = "-80px";
+      gameField.appendChild(element);
+      enemies.push({ element, word, x, y: -80, age: 0, hp: 3, boss: true });
+      updateBossHealth(enemies[enemies.length - 1]);
+    }
+
+    function createEnemyElement(word, boss = false) {
+      const element = document.createElement("div");
+      element.className = boss ? "enemy boss" : "enemy";
+      const face = document.createElement("span");
+      face.className = "enemy-face";
+      face.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 2; i++) {
+        const eye = document.createElement("span");
+        eye.className = "enemy-eye";
+        face.appendChild(eye);
+      }
+      const mouth = document.createElement("span");
+      mouth.className = "enemy-mouth";
+      face.appendChild(mouth);
+
+      const wordLabel = document.createElement("span");
+      wordLabel.className = "enemy-word";
+      setEnemyWord(wordLabel, word);
+
+      if (boss) {
+        const badge = document.createElement("span");
+        badge.className = "boss-tag";
+        badge.textContent = "BOSS";
+        const health = document.createElement("span");
+        health.className = "boss-health";
+        element.append(badge, face, wordLabel, health);
+      } else {
+        element.append(face, wordLabel);
+      }
+      return element;
+    }
+
+    function setEnemyWord(label, word) {
+      label.replaceChildren();
+      for (const character of word) {
+        const letter = document.createElement("span");
+        letter.className = "enemy-letter";
+        letter.textContent = character;
+        label.appendChild(letter);
+      }
+    }
+
+    function updateBossHealth(enemy) {
+      const health = enemy.element.querySelector(".boss-health");
+      health.replaceChildren();
+      for (let i = 0; i < 3; i++) {
+        const heart = document.createElement("span");
+        heart.className = i < enemy.hp ? "boss-heart" : "boss-heart empty";
+        health.appendChild(heart);
+      }
     }
 
     function updateEnemies(now) {
@@ -912,15 +3167,17 @@
       updateEnemies.last = now;
 
       for (const enemy of [...enemies]) {
-        enemy.y += config.speed * delta / 16.67;
+        enemy.y += config.speed * selectedSpeed * (enemy.boss ? .24 : 1) * delta / 16.67;
         enemy.age += delta;
         enemy.element.style.top = `${enemy.y}px`;
 
         if (enemy.y > window.innerHeight - (window.innerWidth < 760 ? 150 : 120)) {
           enemy.element.remove();
+          if (enemy.boss) gameScreen.classList.remove("boss-stage");
           enemies = enemies.filter((item) => item !== enemy);
           score = Math.max(0, score - 8);
           scoreValue.textContent = score;
+          resetCombo();
           typeInput.classList.remove("error");
           void typeInput.offsetWidth;
           typeInput.classList.add("error");
@@ -957,17 +3214,95 @@
         setTimeout(() => laser.remove(), 140);
       });
 
+      createHitBurst(endX, endY);
+      combo++;
+      bestCombo = Math.max(bestCombo, combo);
+      updateCombo();
+
+      if (enemy.boss) {
+        enemy.hp--;
+        const comboBonus = combo >= 20 ? 8 : combo >= 10 ? 5 : combo >= 5 ? 3 : 0;
+        score += 12 + comboBonus;
+        scoreValue.textContent = score;
+        createScorePop(endX, endY, 12 + comboBonus);
+        typeInput.value = "";
+        previousInputLength = 0;
+        updateAccuracy();
+        if (enemy.hp > 0) {
+          updateBossHealth(enemy);
+          enemy.element.classList.remove("boss-hit");
+          void enemy.element.offsetWidth;
+          enemy.element.classList.add("boss-hit");
+          const words = getLanguageWords(selectedLevel);
+          enemy.word = words[Math.floor(Math.random() * words.length)];
+          setEnemyWord(enemy.element.querySelector(".enemy-word"), enemy.word);
+          playTone(520 + (3 - enemy.hp) * 90, .1);
+          return;
+        }
+        gameScreen.classList.remove("boss-stage");
+      }
+
       enemy.element.classList.add("hit");
       enemies = enemies.filter((item) => item !== enemy);
       destroyed++;
-      const hitScore = 10 + Math.max(0, 20 - Math.round(enemy.age / 300));
-      score += hitScore;
+      const hitScore = enemy.boss ? 60 : 10 + Math.max(0, 20 - Math.round(enemy.age / 300));
+      const comboBonus = combo >= 20 ? 20 : combo >= 10 ? 12 : combo >= 5 ? 6 : 0;
+      const earnedScore = hitScore + comboBonus;
+      score += earnedScore;
       scoreValue.textContent = score;
+      createScorePop(endX, endY, earnedScore);
       typeInput.value = "";
       previousInputLength = 0;
       updateAccuracy();
       playTone(420 + Math.min(score, 500), .08);
       setTimeout(() => enemy.element.remove(), 220);
+      if (enemy.boss) {
+        setTimeout(() => {
+          if (running && selectedLevel === 3) {
+            gameScreen.classList.add("boss-stage");
+            spawnBoss();
+          }
+        }, 1800);
+      }
+    }
+
+    function createHitBurst(x, y) {
+      const burst = document.createElement("div");
+      burst.className = "hit-burst";
+      burst.style.left = `${x}px`;
+      burst.style.top = `${y}px`;
+      for (let i = 0; i < 8; i++) {
+        const spark = document.createElement("span");
+        spark.className = "spark";
+        spark.style.setProperty("--angle", `${i * 45}deg`);
+        burst.appendChild(spark);
+      }
+      gameField.appendChild(burst);
+      setTimeout(() => burst.remove(), 520);
+    }
+
+    function updateCombo() {
+      const comboValue = document.getElementById("comboValue");
+      const comboChip = document.getElementById("comboChip");
+      comboValue.textContent = combo;
+      comboChip.classList.remove("pulse");
+      void comboChip.offsetWidth;
+      comboChip.classList.add("pulse");
+    }
+
+    function resetCombo() {
+      combo = 0;
+      document.getElementById("comboValue").textContent = "0";
+    }
+
+    function createScorePop(x, y, points) {
+      const pop = document.createElement("div");
+      pop.className = "score-pop";
+      pop.textContent = `+${points}`;
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      gameField.appendChild(pop);
+      setTimeout(() => pop.remove(), 740);
     }
 
     function updateAccuracy() {
@@ -993,16 +3328,49 @@
       } catch (_) {}
     }
 
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((error) => {
+          console.warn("PWA service worker ачаалсангүй:", error);
+        });
+      });
+    }
+
     function finishGame(completed) {
       running = false;
       clearTimers();
       const accuracy = updateAccuracy();
       const elapsedMinutes = Math.max((performance.now() - startedAt) / 60000, 1 / 60);
       const wpm = Math.round(correctKeys / 5 / elapsedMinutes);
+      const rank = accuracy >= 95 && wpm >= 30 ? "S" : accuracy >= 90 && wpm >= 20 ? "A" : accuracy >= 75 ? "B" : "C";
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("cyrillicBattleBest", String(bestScore));
+        document.getElementById("bestScore").textContent = bestScore;
+      }
+
+      const stats = getStats();
+      stats.totalScore += score;
+      stats.totalDestroyed += destroyed;
+      stats.bestCombo = Math.max(stats.bestCombo, bestCombo);
+      stats.bestWpm = Math.max(stats.bestWpm, wpm);
+      if (destroyed >= levelConfig[selectedLevel].target) {
+        stats.highestLevel = Math.max(stats.highestLevel, Math.min(3, selectedLevel + 1));
+      }
+      stats.leaderboard = [...stats.leaderboard, { score, level: selectedLevel, rank, username: username || "Хэрэглэгч" }]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+      saveStats(stats);
+      updateUnlocks();
 
       document.getElementById("finalScore").textContent = score;
       document.getElementById("finalAccuracy").textContent = `${accuracy}%`;
       document.getElementById("finalWpm").textContent = `${wpm} WPM`;
+      document.getElementById("resultRank").textContent = rank;
+      document.getElementById("finalCombo").textContent = bestCombo;
+      document.getElementById("finalDestroyed").textContent = destroyed;
+      document.getElementById("finalLevel").textContent = selectedLevel;
       document.getElementById("resultKicker").textContent = completed ? "Түвшин дууслаа" : "Тоглолт дууслаа";
       document.getElementById("resultTitle").textContent = destroyed >= levelConfig[selectedLevel].target ? "Гайхалтай!" : "Сайн шивлээ!";
       document.getElementById("resultMessage").textContent =

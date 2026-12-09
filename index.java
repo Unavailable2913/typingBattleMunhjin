@@ -604,16 +604,38 @@ class KirillBattle extends JFrame {
         JPanel cardsPanel = new JPanel(new GridLayout(1, 3, 10, 0));
         cardsPanel.setOpaque(false);
         for (Upgrade upgrade : choices) {
-            JButton choice = new JButton("<html><div style='text-align:center;width:150px;padding:12px'>" +
+            JButton choice = new JButton("<html><div style='text-align:center;width:165px;padding:16px 10px'>" +
+                "<span style='font-size:24px;color:#66dcff'>✦</span><br><br>" +
                 "<b style='font-size:16px;color:#a8ed63'>" + upgrade.name + "</b><br><br>" +
                 "<span style='color:#aab5d1'>" + upgrade.description + "</span></div></html>");
             choice.setFocusPainted(false);
             choice.setOpaque(true);
             choice.setBackground(new Color(18, 27, 62));
             choice.setForeground(Color.WHITE);
+            choice.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            choice.setContentAreaFilled(false);
             choice.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(102, 220, 255, 90), 1, true),
-                BorderFactory.createEmptyBorder(8, 8, 8, 8)));
+                BorderFactory.createLineBorder(new Color(102, 220, 255, 75), 1, true),
+                BorderFactory.createEmptyBorder(7, 7, 7, 7)));
+            choice.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseEntered(java.awt.event.MouseEvent e) {
+                    choice.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(168, 237, 99), 2, true),
+                        BorderFactory.createEmptyBorder(6, 6, 6, 6)));
+                    choice.setBackground(new Color(29, 46, 83));
+                    choice.repaint();
+                }
+
+                @Override
+                public void mouseExited(java.awt.event.MouseEvent e) {
+                    choice.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(102, 220, 255, 75), 1, true),
+                        BorderFactory.createEmptyBorder(7, 7, 7, 7)));
+                    choice.setBackground(new Color(18, 27, 62));
+                    choice.repaint();
+                }
+            });
             choice.addActionListener(e -> {
                 upgrade.apply.run();
                 dialog.dispose();
@@ -704,8 +726,17 @@ class KirillBattle extends JFrame {
             super.paintComponent(graphics);
             Graphics2D g = (Graphics2D) graphics.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(new Color(20, 28, 62));
-            for (int y = 60; y < getHeight(); y += 100) g.drawLine(0, y, getWidth(), y);
+            g.setPaint(new GradientPaint(0, 0, new Color(11, 16, 38), 0, getHeight(), new Color(20, 32, 75)));
+            g.fillRect(0, 0, getWidth(), getHeight());
+            g.setPaint(new RadialGradientPaint(
+                new Point(getWidth() / 2, getHeight()),
+                Math.max(100, getWidth() * .55f),
+                new float[]{0f, 1f},
+                new Color[]{new Color(65, 107, 210, 45), new Color(11, 16, 38, 0)}));
+            g.fillRect(0, 0, getWidth(), getHeight());
+            g.setColor(new Color(80, 110, 190, 24));
+            for (int y = 60; y < getHeight(); y += 86) g.drawLine(0, y, getWidth(), y);
+            for (int x = 20; x < getWidth(); x += 86) g.drawLine(x, 0, x, getHeight());
             g.setColor(new Color(160, 190, 255, 150));
             for (int i = 0; i < stars.length; i++) {
                 int x = (int) (stars[i] % Math.max(1, getWidth()));
@@ -726,7 +757,8 @@ class KirillBattle extends JFrame {
                     enemy.type == EnemyType.ARMORED ? new Color(86, 91, 157) : new Color(155, 70, 130);
                 g.setColor(new Color(255, 126, 182, enemy.boss ? 100 : 65));
                 g.fillRoundRect(enemy.x - width / 2 + 8, (int) enemy.y - height / 2 + 10, width, height, 28, 28);
-                g.setColor(body);
+                g.setPaint(new GradientPaint(enemy.x - width / 2, (int) enemy.y - height / 2, body.brighter(),
+                    enemy.x + width / 2, (int) enemy.y + height / 2, body.darker()));
                 g.fillRoundRect(enemy.x - width / 2, (int) enemy.y - height / 2, width, height, 28, 28);
                 g.setColor(enemy.boss ? new Color(255, 196, 97) : new Color(255, 198, 225));
                 g.setStroke(new BasicStroke(enemy.boss ? 3 : 1));
@@ -749,13 +781,60 @@ class KirillBattle extends JFrame {
 
             int shipX = getWidth() / 2;
             int shipY = getHeight() - 46;
+            g.setColor(new Color(102, 220, 255, 30));
+            g.fillOval(shipX - 56, shipY - 38, 112, 82);
             int[] xPoints = {shipX - 34, shipX - 16, shipX - 8, shipX, shipX + 8, shipX + 16, shipX + 34};
             int[] yPoints = {shipY + 24, shipY + 2, shipY + 2, shipY - 26, shipY + 2, shipY + 2, shipY + 24};
-            g.setColor(new Color(102, 220, 255));
+            g.setPaint(new GradientPaint(shipX - 35, shipY - 20, new Color(181, 249, 255),
+                shipX + 35, shipY + 25, new Color(81, 110, 225)));
             g.fillPolygon(xPoints, yPoints, xPoints.length);
             g.setColor(new Color(168, 237, 99, 150));
             g.fillOval(shipX - 8, shipY + 18, 16, 24);
             g.dispose();
+        }
+    }
+
+    private static class RoundedPanel extends JPanel {
+        private final Color fill;
+        private final Color outline;
+
+        RoundedPanel(Color fill, Color outline) {
+            this.fill = fill;
+            this.outline = outline;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(fill);
+            g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+            g.setColor(outline);
+            g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+            g.dispose();
+            super.paintComponent(graphics);
+        }
+    }
+
+    private static class GradientPanel extends JPanel {
+        private final Color top;
+        private final Color bottom;
+
+        GradientPanel(Color top, Color bottom) {
+            this.top = top;
+            this.bottom = bottom;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setPaint(new GradientPaint(0, 0, top, getWidth(), getHeight(), bottom));
+            g.fillRect(0, 0, getWidth(), getHeight());
+            g.dispose();
+            super.paintComponent(graphics);
         }
     }
 
