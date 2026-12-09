@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1026">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="./manifest.webmanifest">
   <title>Кирилл Бэттл — Шивдэг баатартай</title>
   <style>
     :root {
@@ -2714,7 +2714,7 @@
       const startButton = document.getElementById("startButton");
       const loadError = document.getElementById("loadError");
       try {
-        const response = await fetch("/api/game-data");
+        const response = await fetch("./game-data.json");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (!data.wordSets || !data.levels) throw new Error("Game data is incomplete");
@@ -3330,7 +3330,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch((error) => {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
           console.warn("PWA service worker ачаалсангүй:", error);
         });
       });

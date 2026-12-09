@@ -249,6 +249,10 @@ class GameRequestHandler(BaseHTTPRequestHandler):
             self.send_json(200, GAME_DATA)
             return
 
+        if request_path == "/game-data.json":
+            self.send_json(200, GAME_DATA)
+            return
+
         if request_path == "/api/races/leaderboard":
             self.send_json(200, {"results": get_race_leaderboard()})
             return
@@ -268,54 +272,19 @@ class GameRequestHandler(BaseHTTPRequestHandler):
             return
 
         if request_path == "/manifest.webmanifest":
-            manifest = {
-                "name": "Кирилл Бэттл",
-                "short_name": "Кирилл Бэттл",
-                "description": "Монгол кирилл үсгийг шивэх хөтөч тоглоом.",
-                "start_url": "/",
-                "display": "standalone",
-                "background_color": "#080b1b",
-                "theme_color": "#11183a",
-                "icons": [
-                    {
-                        "src": "/icon.svg",
-                        "sizes": "192x192",
-                        "type": "image/svg+xml",
-                        "purpose": "any"
-                    }
-                ]
-            }
-            self.send_content(200, json.dumps(manifest, ensure_ascii=False), "application/manifest+json")
+            self.send_content(
+                200,
+                (ROOT / "manifest.webmanifest").read_text(encoding="utf-8"),
+                "application/manifest+json",
+            )
             return
 
         if request_path == "/icon.svg":
-            icon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="42" fill="#11183a"/>
-  <text x="96" y="126" text-anchor="middle" font-size="104" fill="#a8ed63" font-family="Arial">К</text>
-</svg>"""
-            self.send_content(200, icon, "image/svg+xml")
+            self.send_content(200, (ROOT / "icon.svg").read_text(encoding="utf-8"), "image/svg+xml")
             return
 
         if request_path == "/sw.js":
-            service_worker = """
-const CACHE = "kirill-battle-v1";
-const ASSETS = ["/", "/index.html"];
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
-  self.skipWaiting();
-});
-self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) =>
-    Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
-  ));
-  self.clients.claim();
-});
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-});
-"""
-            self.send_content(200, service_worker, "application/javascript; charset=utf-8")
+            self.send_content(200, (ROOT / "sw.js").read_text(encoding="utf-8"), "application/javascript; charset=utf-8")
             return
 
         if request_path in ("/", "/index.html"):

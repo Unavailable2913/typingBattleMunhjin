@@ -18,6 +18,10 @@ python3 index.py
 
 Олон хүүхэд интернэтээр холбогдохын тулд энэ Python серверийг нийтэд хүрэх HTTPS хаягтай host дээр ажиллуулж, бүх тоглогч тэр хаягийг нээх ёстой. `HOST` болон `PORT` орчны хувьсагчаар сонсох хаяг, портыг тохируулна. Өрөөнүүд сервер ажиллаж байх үед active; глобал leaderboard `.data/typing-battle.sqlite3` файлд хадгалагдана.
 
+## GitHub Pages
+
+`main` branch-д push хийхэд GitHub Actions статик хувилбарыг автоматаар deploy хийнэ: https://unavailable2913.github.io/typingBattleMunhjin/ . Pages дээр дан тоглогчийн горимууд ажиллана. Multiplayer race болон серверийн leaderboard-д Python серверийг тусад нь host хийх шаардлагатай.
+
 ## Java хувилбар
 
 Java Swing roguelite хувилбарыг ажиллуулах:
