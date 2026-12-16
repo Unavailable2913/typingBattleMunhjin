@@ -227,6 +227,41 @@
       animation: shake .18s linear 2;
     }
 
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 14px 0;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: rgba(5,9,25,.55);
+    }
+
+    .auth-tab {
+      min-height: 40px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 900;
+    }
+
+    .auth-tab.active {
+      color: #e8faff;
+      background: rgba(102,220,255,.12);
+      box-shadow: inset 0 0 0 1px rgba(102,220,255,.17);
+    }
+
+    .auth-field[hidden] { display: none; }
+    .auth-status {
+      min-height: 18px;
+      margin: 8px 0 0;
+      color: #ffc0cf;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
     .icon-button {
       width: 42px;
       height: 42px;
@@ -2015,7 +2050,7 @@
 
     <section class="screen typing-test-screen" id="typingTestScreen">
       <div class="mode-page">
-        <div class="hero-kicker">Monkeytype маягийн дасгал</div>
+        <div class="hero-kicker">Шивэлтийн хурдны сорил</div>
         <h1 class="mode-heading">Хэр хурдан <span>бичихээ шалга</span></h1>
         <p class="mode-subtitle">Үгсийг аль болох хурдан, алдаагүй шив. Эхний товч дээр цаг эхэлнэ.</p>
         <div class="test-toolbar" role="group" aria-label="Шивэх дасгалын хугацаа">
@@ -2125,7 +2160,7 @@
       <div class="pause-overlay" id="pauseOverlay">
         <div class="pause-card">
           <div class="hero-kicker">Тоглолт түр зогслоо</div>
-          <h2>Пауза</h2>
+          <h2>Pause</h2>
           <div class="modal-actions">
             <button class="secondary-button" id="pauseMenuButton">Цэс рүү</button>
             <button class="primary-button" id="resumeButton">Үргэлжлүүлэх</button>
@@ -2191,17 +2226,34 @@
     </div>
     <div class="overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
       <div class="modal">
-        <div class="hero-kicker">Тоглогчийн профайл</div>
-        <h2 id="profileTitle">Нэрээ оруул</h2>
-        <p>Таны нэр leaderboard-д харагдана.</p>
-        <div class="profile-form">
-          <label for="usernameInput">Username</label>
-          <input class="profile-input" id="usernameInput" maxlength="18" autocomplete="nickname"
-            placeholder="Жишээ: Munkhjin" aria-label="Хэрэглэгчийн нэр">
+        <div class="hero-kicker">Тоглогчийн бүртгэл</div>
+        <h2 id="profileTitle">Нэвтрэх эсвэл бүртгүүлэх</h2>
+        <p>Оноо, нэрээ бүртгэлд холбож хадгална.</p>
+        <div class="auth-tabs" aria-label="Бүртгэлийн сонголт">
+          <button class="auth-tab active" id="loginTab" type="button">Нэвтрэх</button>
+          <button class="auth-tab" id="signupTab" type="button">Бүртгүүлэх</button>
         </div>
+        <div class="profile-form">
+          <div class="auth-field" id="usernameField" hidden>
+            <label for="usernameInput">Нэр</label>
+            <input class="profile-input" id="usernameInput" maxlength="18" autocomplete="nickname"
+              placeholder="Жишээ: Munkhjin" aria-label="Хэрэглэгчийн нэр">
+          </div>
+          <div class="auth-field">
+            <label for="emailInput">Имэйл</label>
+            <input class="profile-input" id="emailInput" type="email" maxlength="120" autocomplete="email"
+              placeholder="name@example.com" aria-label="Имэйл хаяг">
+          </div>
+          <div class="auth-field">
+            <label for="passwordInput">Нууц үг</label>
+            <input class="profile-input" id="passwordInput" type="password" minlength="6" maxlength="128"
+              autocomplete="current-password" placeholder="Дор хаяж 6 тэмдэгт" aria-label="Нууц үг">
+          </div>
+        </div>
+        <div class="auth-status" id="authStatus" role="status"></div>
         <div class="modal-actions">
           <button class="secondary-button" id="closeProfileButton">Цуцлах</button>
-          <button class="primary-button" id="saveProfileButton">Хадгалах</button>
+          <button class="primary-button" id="saveProfileButton">Нэвтрэх</button>
         </div>
       </div>
     </div>
@@ -2246,6 +2298,8 @@
     let remainingDuration = 0;
     let endDeadline = 0;
     let username = localStorage.getItem("cyrillicBattleUsername") || "";
+    let authToken = localStorage.getItem("cyrillicBattleAuthToken") || "";
+    let authMode = "login";
     let testDuration = 30;
     let testStartedAt = 0;
     let testTimer = null;
@@ -2768,6 +2822,23 @@
     }
 
     loadGameData();
+    async function restoreAuthSession() {
+      if (!authToken) return;
+      try {
+        const response = await fetch("/api/auth/me", {
+          headers: {"Authorization": `Bearer ${authToken}`}
+        });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        username = data.user.username;
+        localStorage.setItem("cyrillicBattleUsername", username);
+        updateProfileUI();
+      } catch {
+        authToken = "";
+        localStorage.removeItem("cyrillicBattleAuthToken");
+      }
+    }
+    restoreAuthSession();
 
     document.querySelectorAll(".level-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -2821,6 +2892,8 @@
     document.getElementById("profileButton").addEventListener("click", openProfile);
     document.getElementById("closeProfileButton").addEventListener("click", () => document.getElementById("profileOverlay").classList.remove("open"));
     document.getElementById("saveProfileButton").addEventListener("click", saveProfile);
+    document.getElementById("loginTab").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("signupTab").addEventListener("click", () => setAuthMode("signup"));
     document.getElementById("dailyButton").addEventListener("click", startDailyChallenge);
     document.getElementById("pauseButton").addEventListener("click", pauseGame);
     document.getElementById("resumeButton").addEventListener("click", resumeGame);
@@ -2916,17 +2989,22 @@
       const today = new Date();
       const seed = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
       if (!wordSets) return;
-      const words = selectedLanguage === "mn"
-        ? wordSets["1"]
-        : wordSets[selectedLanguage]["1"];
+      const words = getAllLanguageWords();
       const word = words.length ? words[seed % words.length] : "baatar";
       document.getElementById("dailyTitle").textContent = `${today.toLocaleDateString("mn-MN")} · “${word}”`;
     }
 
     function getLanguageWords(level) {
-      return selectedLanguage === "mn"
-        ? wordSets[String(level)]
-        : wordSets[selectedLanguage][String(level)];
+      void level;
+      return getAllLanguageWords();
+    }
+
+    function getAllLanguageWords() {
+      if (!wordSets) return [];
+      const sources = selectedLanguage === "mn"
+        ? [wordSets["1"], wordSets["2"], wordSets["3"]]
+        : ["1", "2", "3"].map((item) => wordSets[selectedLanguage]?.[item] || []);
+      return Array.from(new Set(sources.flat().filter(Boolean)));
     }
 
     function startDailyChallenge() {
@@ -2951,18 +3029,55 @@
 
     function openProfile() {
       document.getElementById("usernameInput").value = username;
+      document.getElementById("emailInput").value = "";
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("authStatus").textContent = "";
+      setAuthMode(authMode);
       document.getElementById("profileOverlay").classList.add("open");
-      document.getElementById("usernameInput").focus();
+      (authMode === "signup" ? document.getElementById("usernameInput") : document.getElementById("emailInput")).focus();
     }
 
-    function saveProfile() {
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === "signup";
+      document.getElementById("loginTab").classList.toggle("active", !signup);
+      document.getElementById("signupTab").classList.toggle("active", signup);
+      document.getElementById("usernameField").hidden = !signup;
+      document.getElementById("saveProfileButton").textContent = signup ? "Бүртгүүлэх" : "Нэвтрэх";
+      document.getElementById("passwordInput").autocomplete = signup ? "new-password" : "current-password";
+      document.getElementById("authStatus").textContent = "";
+    }
+
+    async function saveProfile() {
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
       const nextName = document.getElementById("usernameInput").value.trim();
-      if (!nextName) {
-        document.getElementById("usernameInput").classList.add("error");
-        document.getElementById("usernameInput").focus();
+      const status = document.getElementById("authStatus");
+      if (!email || !password || (authMode === "signup" && !nextName)) {
+        status.textContent = "Бүх талбарыг бөглөнө үү.";
+        (authMode === "signup" && !nextName ? document.getElementById("usernameInput") : !email ? document.getElementById("emailInput") : document.getElementById("passwordInput")).focus();
         return;
       }
-      username = nextName.slice(0, 18);
+
+      status.textContent = "Хүлээнэ үү...";
+      try {
+        const response = await fetch(authMode === "signup" ? "/api/auth/signup" : "/api/auth/login", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(authMode === "signup"
+            ? {username: nextName, email, password}
+            : {email, password})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Бүртгэлд алдаа гарлаа.");
+        authToken = data.token;
+        username = data.user.username;
+        localStorage.setItem("cyrillicBattleAuthToken", authToken);
+      } catch (error) {
+        status.textContent = error.message || "Серверт холбогдох боломжгүй байна.";
+        return;
+      }
+
       localStorage.setItem("cyrillicBattleUsername", username);
       const stats = getStats();
       stats.leaderboard = stats.leaderboard.map((entry) => ({

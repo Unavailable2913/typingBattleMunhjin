@@ -5,6 +5,8 @@ import secrets
 import sqlite3
 import threading
 import time
+import hashlib
+import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -70,13 +72,13 @@ GAME_DATA = {
     },
 }
 RACE_WORDS = {
-    "mn": GAME_DATA["wordSets"]["1"] + GAME_DATA["wordSets"]["2"],
-    "en": GAME_DATA["wordSets"]["en"]["1"] + GAME_DATA["wordSets"]["en"]["2"],
-    "kk": GAME_DATA["wordSets"]["kk"]["1"] + GAME_DATA["wordSets"]["kk"]["2"],
-    "bx": GAME_DATA["wordSets"]["bx"]["1"] + GAME_DATA["wordSets"]["bx"]["2"],
-    "zh": GAME_DATA["wordSets"]["zh"]["1"] + GAME_DATA["wordSets"]["zh"]["2"],
-    "de": GAME_DATA["wordSets"]["de"]["1"] + GAME_DATA["wordSets"]["de"]["2"],
-    "ko": GAME_DATA["wordSets"]["ko"]["1"] + GAME_DATA["wordSets"]["ko"]["2"],
+    "mn": list(dict.fromkeys(GAME_DATA["wordSets"]["1"] + GAME_DATA["wordSets"]["2"] + GAME_DATA["wordSets"]["3"])),
+    "en": list(dict.fromkeys(GAME_DATA["wordSets"]["en"]["1"] + GAME_DATA["wordSets"]["en"]["2"] + GAME_DATA["wordSets"]["en"]["3"])),
+    "kk": list(dict.fromkeys(GAME_DATA["wordSets"]["kk"]["1"] + GAME_DATA["wordSets"]["kk"]["2"] + GAME_DATA["wordSets"]["kk"]["3"])),
+    "bx": list(dict.fromkeys(GAME_DATA["wordSets"]["bx"]["1"] + GAME_DATA["wordSets"]["bx"]["2"] + GAME_DATA["wordSets"]["bx"]["3"])),
+    "zh": list(dict.fromkeys(GAME_DATA["wordSets"]["zh"]["1"] + GAME_DATA["wordSets"]["zh"]["2"] + GAME_DATA["wordSets"]["zh"]["3"])),
+    "de": list(dict.fromkeys(GAME_DATA["wordSets"]["de"]["1"] + GAME_DATA["wordSets"]["de"]["2"] + GAME_DATA["wordSets"]["de"]["3"])),
+    "ko": list(dict.fromkeys(GAME_DATA["wordSets"]["ko"]["1"] + GAME_DATA["wordSets"]["ko"]["2"] + GAME_DATA["wordSets"]["ko"]["3"])),
 }
 GERMAN_ASCII_MAP = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ẞ": "SS"})
 RACE_LOCK = threading.Lock()
@@ -99,6 +101,24 @@ def initialize_database():
                 created_at INTEGER NOT NULL
             )
         """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                email TEXT NOT NULL UNIQUE,
+                password_salt TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS auth_sessions (
+                token TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            )
+        """)
 
 
 def get_race_leaderboard():
@@ -111,6 +131,24 @@ def get_race_leaderboard():
         {"name": row[0], "wpm": row[1], "accuracy": row[2], "language": row[3], "finishedAt": row[4]}
         for row in rows
     ]
+
+
+def hash_password(password, salt):
+    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120000).hex()
+
+
+def clean_auth_username(value):
+    username = " ".join(str(value or "").split()).strip()
+    if not 2 <= len(username) <= 18:
+        raise ValueError("Хэрэглэгчийн нэр 2-18 тэмдэгт байх ёстой.")
+    return username
+
+
+def clean_auth_email(value):
+    email = str(value or "").strip().lower()
+    if "@" not in email or "." not in email or len(email) > 120:
+        raise ValueError("И-мэйл хаягаа зөв оруулна уу.")
+    return email
 
 
 def clean_nickname(value):
@@ -249,6 +287,20 @@ class GameRequestHandler(BaseHTTPRequestHandler):
             self.send_json(200, GAME_DATA)
             return
 
+        if request_path == "/api/auth/me":
+            token = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+            with sqlite3.connect(DB_PATH) as connection:
+                row = connection.execute(
+                    "SELECT users.username, users.email FROM auth_sessions "
+                    "JOIN users ON users.id = auth_sessions.user_id WHERE auth_sessions.token = ?",
+                    (token,),
+                ).fetchone()
+            if not token or not row:
+                self.send_json(401, {"error": "Нэвтэрнэ үү."})
+                return
+            self.send_json(200, {"user": {"username": row[0], "email": row[1]}})
+            return
+
         if request_path == "/game-data.json":
             self.send_json(200, GAME_DATA)
             return
@@ -300,6 +352,60 @@ class GameRequestHandler(BaseHTTPRequestHandler):
             payload = self.read_json()
         except (ValueError, TypeError) as error:
             self.send_json(400, {"error": str(error)})
+            return
+
+        if request_path in ("/api/auth/signup", "/api/auth/login", "/api/auth/logout"):
+            try:
+                if request_path == "/api/auth/logout":
+                    token = str(payload.get("token", ""))
+                    with sqlite3.connect(DB_PATH) as connection:
+                        connection.execute("DELETE FROM auth_sessions WHERE token = ?", (token,))
+                    self.send_json(200, {"ok": True})
+                    return
+
+                email = clean_auth_email(payload.get("email"))
+                password = str(payload.get("password", ""))
+                if len(password) < 6:
+                    raise ValueError("Нууц үг дор хаяж 6 тэмдэгт байх ёстой.")
+
+                with sqlite3.connect(DB_PATH) as connection:
+                    if request_path == "/api/auth/signup":
+                        username = clean_auth_username(payload.get("username"))
+                        salt = secrets.token_hex(16)
+                        password_hash = hash_password(password, salt)
+                        try:
+                            cursor = connection.execute(
+                                "INSERT INTO users (username, email, password_salt, password_hash, created_at) "
+                                "VALUES (?, ?, ?, ?, ?)",
+                                (username, email, salt, password_hash, int(time.time())),
+                            )
+                        except sqlite3.IntegrityError:
+                            raise ValueError("Энэ хэрэглэгчийн нэр эсвэл имэйл бүртгэлтэй байна.")
+                        user_id = cursor.lastrowid
+                    else:
+                        row = connection.execute(
+                            "SELECT id, username, password_salt, password_hash FROM users WHERE email = ?",
+                            (email,),
+                        ).fetchone()
+                        if not row:
+                            raise ValueError("И-мэйл эсвэл нууц үг буруу байна.")
+                        actual_hash = hash_password(password, row[2])
+                        if not hmac.compare_digest(actual_hash, row[3]):
+                            raise ValueError("И-мэйл эсвэл нууц үг буруу байна.")
+                        user_id = row[0]
+                        username = row[1]
+
+                    token = secrets.token_urlsafe(32)
+                    connection.execute(
+                        "INSERT INTO auth_sessions (token, user_id, created_at) VALUES (?, ?, ?)",
+                        (token, user_id, int(time.time())),
+                    )
+                self.send_json(200 if request_path.endswith("/login") else 201, {
+                    "token": token,
+                    "user": {"username": username, "email": email},
+                })
+            except (TypeError, ValueError) as error:
+                self.send_json(400, {"error": str(error)})
             return
 
         if request_path == "/api/races/create":
