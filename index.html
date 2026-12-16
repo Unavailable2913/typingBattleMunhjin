@@ -1979,7 +1979,7 @@
       </div>
       <nav class="mode-nav" aria-label="Тоглоомын горим">
         <button class="mode-tab active" data-view="menuScreen" type="button">Тулаан</button>
-        <button class="mode-tab" data-view="typingTestScreen" type="button">Хурд шалгах</button>
+        <button class="mode-tab" data-view="typingTestScreen" type="button" disabled>Хурд шалгах</button>
         <button class="mode-tab" data-view="raceScreen" type="button">Уралдаан</button>
       </nav>
       <div class="top-actions">
@@ -2372,6 +2372,7 @@
 
     function setView(viewId) {
       if (running) return;
+      if (viewId === "typingTestScreen" && !wordSets) return;
       document.querySelectorAll(".screen").forEach((screen) => screen.classList.toggle("active", screen.id === viewId));
       document.querySelectorAll(".mode-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.view === viewId));
       document.querySelector(".app").classList.remove("in-game");
@@ -2837,6 +2838,7 @@
         updateUnlocks();
         updateDailyTitle();
         resetTypingTest();
+        document.querySelector('[data-view="typingTestScreen"]').disabled = false;
       } catch (error) {
         console.error("Тоглоомын өгөгдөл ачаалж чадсангүй:", error);
         loadError.textContent = "Тоглоомын өгөгдөл ачаалж чадсангүй. Интернэт холболтоо шалгаад хуудсыг дахин ачаална уу.";
