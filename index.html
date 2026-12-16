@@ -2433,6 +2433,7 @@
       const typedCharacters = [...typed];
       const useGermanAscii = allowGermanAscii && !target.startsWith(typed) && toGermanAscii(target).startsWith(typed);
       let typedOffset = 0;
+      let currentMarked = false;
       for (const targetCharacter of targetCharacters) {
         const character = document.createElement("span");
         character.textContent = targetCharacter;
@@ -2443,8 +2444,9 @@
           else if (token.startsWith(typedSegment) && typedOffset + typedSegment.length === typedCharacters.length) character.className = "current";
           else character.className = "incorrect";
           typedOffset += typedSegment.length;
-        } else if (typedOffset === typedCharacters.length) {
+        } else if (!currentMarked && typedOffset === typedCharacters.length) {
           character.className = "current";
+          currentMarked = true;
         }
         fragment.appendChild(character);
       }
