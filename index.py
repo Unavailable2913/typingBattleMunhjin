@@ -50,9 +50,9 @@ GAME_DATA = {
             "3": ["үридүөгөөр","мэргэжэл","байгал","хамтарал","эрэһэн","туршалга","мэдэхэ","бодлого","дүрэ","энхирэлтэ","технологи","мэдээлэл","хариуцалха","судалгаа","байгуулга","энержи"],
         },
         "zh": {
-            "1": ["太阳","月亮","水","火","书","家","山","河","朋友","学校","花","猫","狗","孩子","快乐","星星"],
-            "2": ["早上","老师","同学","图书馆","操场","家庭","春天","音乐","颜色","动物","旅行","故事","帮助","微笑","天气","运动"],
-            "3": ["新鲜空气","保护环境","认真学习","共同努力","科学技术","未来计划","文化交流","解决问题","团队合作","保持健康","互相尊重","勇敢尝试","创造机会","发现答案","社会责任","持续进步"],
+            "1": ["tai yang","yue liang","shui","huo","shu","jia","shan","he","peng you","xue xiao","hua","mao","gou","hai zi","kuai le","xing xing","ren","tian","di","feng","yu","yun","tu zi","ping guo"],
+            "2": ["zao shang","lao shi","tong xue","tu shu guan","cao chang","jia ting","chun tian","yin yue","yan se","dong wu","lv xing","gu shi","bang zhu","wei xiao","tian qi","yun dong","huo che","shui guo","zao fan","gong yuan","dian nao","cheng shi","he liu","shu bao"],
+            "3": ["xin xian kong qi","bao hu huan jing","ren zhen xue xi","gong tong nu li","ke xue ji shu","wei lai ji hua","wen hua jiao liu","jie jue wen ti","tuan dui he zuo","bao chi jian kang","hu xiang zun zhong","yong gan chang shi","chuang zao ji hui","fa xian da an","she hui ze ren","chi xu jin bu","bao hu sen lin","xue xi han zi","mei li feng jing","yue du gu shi","fen xiang kuai le","tan suo shi jie","zhen xi shi jian","bang zhu ta ren"],
         },
         "de": {
             "1": ["Haus","Buch","Sonne","Wasser","Freund","Schule","Blume","Katze","Hund","Kind","Berg","Fluss","Stern","Musik","Glück","Baum","Straße","groß","Fußball"],
@@ -60,9 +60,9 @@ GAME_DATA = {
             "3": ["Verantwortung","Zusammenarbeit","Wissenschaft","Möglichkeiten","Freundlichkeit","Selbstvertrauen","Umweltschutz","Erfahrungen","Entwicklung","Entscheidung","Unabhängigkeit","Wahrscheinlichkeit","Herausforderung","Gemeinschaft","Lösungsansatz","Zukunftsplanung"],
         },
         "ko": {
-            "1": ["하늘","바다","물","불","책","집","산","강","친구","학교","꽃","고양이","강아지","아이","행복","별"],
-            "2": ["아침","선생님","학생","도서관","운동장","가족","봄날","음악","색깔","동물","여행","이야기","도움","웃음","날씨","운동"],
-            "3": ["신선한 공기","환경 보호","열심히 공부","함께 노력","과학 기술","미래 계획","문화 교류","문제 해결","팀워크","건강 지키기","서로 존중","용기 있게 도전","기회 만들기","정답 찾기","사회적 책임","꾸준한 발전"],
+            "1": ["haneul","bada","mul","bul","chaek","jip","san","gang","chingu","hakgyo","kkot","goyangi","gangaji","ai","haengbok","byeol","dal","mun","bap","cha","gil","son","kkum","ppang"],
+            "2": ["achim","seonsaengnim","haksaeng","doseogwan","undongjang","gajok","bomnal","eumak","saekkkal","dongmul","yeohaeng","iyagi","doum","useum","nalssi","undong","baram","namu","gureum","gichayeok","undonghwa","saengilnal","sijang","badatga"],
+            "3": ["sinseonhan gonggi","hwangyeong boho","yeolsimhi gongbu","hamkke noryeok","gwahak gisul","mirae gyehoek","munhwa gyoryu","munje haegyeol","timwokeu","geongang jikigi","seoro jonjung","yonggi itge dojeon","gihoe mandeulgi","jeongdap chatgi","sahoejeok chaegim","kkujunhan baljeon","supeul jikigi","hangeureul baeugi","chaegeul ilgi","maeumeul nanugi","siganeul akkigi","saeroun gil chatgi","chingureul dopgi","jayeoneul saranghagi"],
         },
     },
     "levels": {
@@ -184,7 +184,7 @@ def new_race_room(nickname, language, duration):
         "finished": False,
         "lastSeen": now,
     }
-    separator = "" if language == "zh" else " "
+    separator = " "
     text = separator.join(words)
     room = {
         "code": room_code,

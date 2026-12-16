@@ -400,6 +400,15 @@
       font-weight: 700;
     }
 
+    .test-input {
+      display: block;
+      max-height: 140px;
+      overflow-y: hidden;
+      resize: none;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
     .test-input:focus, .race-typing-input:focus { border-color: rgba(102,220,255,.55); }
     .test-input:disabled, .race-typing-input:disabled { opacity: .65; }
 
@@ -2066,8 +2075,8 @@
             <div class="test-metric"><small>Нарийвчлал</small><strong id="testAccuracy">100%</strong></div>
           </div>
           <div class="typing-prompt" id="typingPrompt" aria-hidden="true"></div>
-          <input class="test-input" id="typeTestInput" autocomplete="off" autocapitalize="off"
-            spellcheck="false" aria-label="Шивэх дасгалын текст" placeholder="Эхлэхийн тулд энд дарж бич...">
+          <textarea class="test-input" id="typeTestInput" rows="2" wrap="soft" autocomplete="off" autocapitalize="off"
+            spellcheck="false" aria-label="Шивэх дасгалын текст" placeholder="Эхлэхийн тулд энд дарж бич..."></textarea>
           <div class="test-actions">
             <span id="testResult">Бичиж эхлэхэд хугацаа автоматаар эхэлнэ.</span>
             <button class="secondary-button" id="restartTestButton" type="button">↻ Дахин эхлүүлэх</button>
@@ -2315,7 +2324,7 @@
 
     const languageNames = {
       mn: "Монгол кирилл", kk: "Қазақ кирилл", bx: "Буряад кирилл",
-      en: "English", zh: "简体中文", de: "Deutsch", ko: "한국어"
+      en: "English", zh: "中文拼音", de: "Deutsch", ko: "한국어"
     };
     const germanAsciiMap = { ä: "ae", ö: "oe", ü: "ue", ß: "ss", Ä: "Ae", Ö: "Oe", Ü: "Ue", ẞ: "SS" };
 
@@ -2397,12 +2406,15 @@
 
     document.getElementById("restartTestButton").addEventListener("click", resetTypingTest);
     document.getElementById("typeTestInput").addEventListener("input", updateTypingTest);
+    document.getElementById("typeTestInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault();
+    });
 
     function createTestText() {
       const source = getLanguageWords(1);
       if (!source?.length) return "";
       const words = Array.from({ length: 100 }, () => source[Math.floor(Math.random() * source.length)]);
-      return words.join(selectedLanguage === "zh" ? "" : " ");
+      return words.join(" ").replace(/\s+/g, " ");
     }
 
     function resetTypingTest() {
@@ -2415,6 +2427,7 @@
       input.value = "";
       input.disabled = false;
       input.maxLength = Math.max(testText.length, toGermanAscii(testText).length);
+      resizeTestInput(input);
       document.getElementById("testLanguageLabel").textContent = selectedLanguage.toUpperCase();
       document.getElementById("testTimer").textContent = testDuration;
       document.getElementById("testWpm").textContent = "0";
@@ -2424,6 +2437,13 @@
         : "Бичиж эхлэхэд хугацаа автоматаар эхэлнэ.";
       renderTypingText("typingPrompt", testText, "");
       if (document.getElementById("typingTestScreen").classList.contains("active")) input.focus();
+    }
+
+    function resizeTestInput(input) {
+      input.style.height = "auto";
+      const contentHeight = input.scrollHeight;
+      input.style.height = `${Math.min(contentHeight, 140)}px`;
+      input.style.overflowY = contentHeight > 140 ? "auto" : "hidden";
     }
 
     function renderTypingText(elementId, target, typed, allowGermanAscii = selectedLanguage === "de") {
@@ -2475,6 +2495,7 @@
       if (testFinished) return;
       const input = document.getElementById("typeTestInput");
       const typed = input.value;
+      resizeTestInput(input);
       if (typed.length && !testStartedAt) {
         testStartedAt = performance.now();
         testTimer = setInterval(tickTypingTest, 100);
