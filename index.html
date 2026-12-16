@@ -1963,6 +1963,293 @@
       .stat-box strong { font-size: 18px; }
     }
 
+    :root { color-scheme: dark; }
+
+    body {
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(119, 57, 204, .24), transparent 30rem),
+        radial-gradient(ellipse at 12% 90%, rgba(25, 196, 226, .15), transparent 34rem),
+        radial-gradient(ellipse at 55% 52%, rgba(255, 74, 160, .08), transparent 40rem),
+        linear-gradient(145deg, #080718, #11102d 55%, #080b1b);
+    }
+
+    body::before {
+      opacity: .21;
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, transparent 2%, black 38%, transparent 100%);
+    }
+
+    .topbar {
+      border-bottom-color: rgba(165, 112, 255, .22);
+      background: rgba(10, 8, 29, .84);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .22), 0 1px rgba(255, 79, 181, .12);
+    }
+
+    .brand-mark {
+      border-color: rgba(255, 255, 255, .72);
+      background: linear-gradient(145deg, #52edff, #a176ff 60%, #ff70b8);
+      box-shadow: 0 0 25px rgba(137, 101, 255, .35), inset 0 1px rgba(255,255,255,.55);
+    }
+
+    .mode-nav {
+      border-color: rgba(173, 130, 255, .22);
+      background: rgba(17, 12, 42, .78);
+      box-shadow: inset 0 1px rgba(255,255,255,.04);
+    }
+
+    .mode-tab.active {
+      color: #fff;
+      background: linear-gradient(120deg, rgba(47, 215, 255, .2), rgba(185, 88, 255, .2));
+      box-shadow: inset 0 0 0 1px rgba(124, 208, 255, .38), 0 0 15px rgba(143, 93, 255, .14);
+    }
+
+    .icon-button, .profile-button, .best-score {
+      border-color: rgba(170, 142, 255, .24);
+      background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(100,70,165,.08));
+    }
+
+    .menu-screen {
+      background:
+        radial-gradient(ellipse at 75% 55%, rgba(130, 79, 255, .14), transparent 34rem),
+        linear-gradient(180deg, rgba(10, 15, 36, .12), rgba(7, 10, 25, .48));
+    }
+
+    .hero-kicker {
+      border-color: rgba(255, 126, 182, .3);
+      color: #ffc2e4;
+      background: linear-gradient(100deg, rgba(255, 76, 171, .12), rgba(155, 91, 255, .1));
+      box-shadow: 0 0 22px rgba(255, 69, 168, .08);
+    }
+
+    .hero-kicker::before { background: var(--pink); box-shadow: 0 0 13px var(--pink); }
+    h1 span { background-image: linear-gradient(100deg, #42e7ff 0%, #b291ff 50%, #ff86c5 100%); }
+
+    .feature-card, .daily-panel, .language-panel, .typing-test-card, .race-card {
+      border-color: rgba(160, 130, 255, .2);
+      background: linear-gradient(145deg, rgba(31, 24, 69, .86), rgba(14, 14, 42, .9));
+      box-shadow: inset 0 1px rgba(255,255,255,.045), 0 12px 30px rgba(0,0,0,.14);
+    }
+
+    .feature-card:nth-child(1) > span { color: var(--cyan); background: rgba(65, 231, 255, .14); }
+    .feature-card:nth-child(2) > span { color: var(--pink); background: rgba(255, 95, 183, .14); }
+    .feature-card:nth-child(3) > span { color: var(--orange); background: rgba(255, 180, 74, .14); }
+
+    .speed-chip.selected, .level-chip.selected, .language-chip.selected, .test-mode-button.selected,
+    .race-duration-button.selected {
+      border-color: rgba(117, 224, 255, .65);
+      color: #fff;
+      background: linear-gradient(120deg, rgba(35, 205, 255, .22), rgba(171, 83, 255, .24), rgba(255, 93, 181, .16));
+      box-shadow: inset 0 0 16px rgba(137, 119, 255, .09), 0 0 16px rgba(103, 134, 255, .12);
+    }
+
+    .start-button {
+      color: #1b1234;
+      background: linear-gradient(105deg, #4ceaff, #b5ff79 52%, #ff96ce);
+      box-shadow: 0 12px 35px rgba(102, 220, 255, .2), 0 0 24px rgba(255, 94, 183, .14), inset 0 1px rgba(255,255,255,.75);
+    }
+
+    .battle-preview {
+      border-color: rgba(163, 126, 255, .35);
+      background:
+        radial-gradient(circle at 54% 60%, rgba(82, 176, 255, .2), transparent 19rem),
+        linear-gradient(160deg, rgba(36, 27, 85, .96), rgba(11, 12, 35, .98));
+      box-shadow: 0 35px 90px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.1), 0 0 35px rgba(149, 77, 255, .08);
+    }
+
+    .typing-test-screen, .race-screen {
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(120, 71, 230, .17), transparent 34rem),
+        linear-gradient(180deg, #0b0a20, #090a19);
+    }
+
+    .typing-prompt { color: #9aa8ce; }
+    .typing-prompt .correct { color: #f0f7ff; text-shadow: 0 0 10px rgba(70, 225, 255, .16); }
+    .typing-prompt .current { border-color: #54edff; }
+    .test-input { border-color: rgba(133, 126, 255, .5); background: rgba(8, 8, 27, .92); }
+
+    .game-screen {
+      background:
+        radial-gradient(circle at 50% 120%, rgba(107, 81, 255, .34), transparent 28rem),
+        linear-gradient(180deg, #080719, #171132);
+    }
+
+    .enemy {
+      border-color: rgba(255, 111, 190, .9);
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,.22), transparent 12px),
+        linear-gradient(135deg, #743f9f, #d33f91);
+      box-shadow: 0 16px 32px rgba(255, 65, 169, .24), inset 0 0 24px rgba(255,255,255,.1);
+    }
+
+    .hud-card, .type-input, .pause-card {
+      border-color: rgba(157, 125, 255, .36);
+      background-color: rgba(15, 12, 42, .94);
+    }
+
+    .overlay { background: rgba(8, 5, 24, .78); }
+
+    body[data-theme="light"] {
+      color-scheme: light;
+      --ink: #21183c;
+      --muted: #625a78;
+      --panel: rgba(255, 255, 255, .94);
+      --panel-strong: #fff;
+      --border: rgba(102, 82, 163, .22);
+      background:
+        radial-gradient(ellipse at 84% 12%, rgba(255, 129, 193, .22), transparent 30rem),
+        radial-gradient(ellipse at 12% 85%, rgba(50, 203, 235, .2), transparent 34rem),
+        linear-gradient(145deg, #f8f4ff, #eef5ff 55%, #fff4f8);
+    }
+
+    body[data-theme="light"]::before {
+      opacity: .2;
+      background-image:
+        linear-gradient(rgba(91, 72, 145, .09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(91, 72, 145, .09) 1px, transparent 1px);
+      mask-image: linear-gradient(to bottom, transparent 2%, black 38%, transparent 100%);
+    }
+
+    body[data-theme="light"] .topbar {
+      border-bottom-color: rgba(113, 87, 181, .2);
+      background: rgba(255, 255, 255, .84);
+      box-shadow: 0 10px 40px rgba(72, 47, 128, .09);
+    }
+
+    body[data-theme="light"] .mode-nav,
+    body[data-theme="light"] .icon-button,
+    body[data-theme="light"] .profile-button,
+    body[data-theme="light"] .best-score,
+    body[data-theme="light"] .feature-card,
+    body[data-theme="light"] .daily-panel,
+    body[data-theme="light"] .language-panel,
+    body[data-theme="light"] .speed-chip,
+    body[data-theme="light"] .level-chip,
+    body[data-theme="light"] .language-chip,
+    body[data-theme="light"] .test-mode-button,
+    body[data-theme="light"] .race-duration-button,
+    body[data-theme="light"] .secondary-button,
+    body[data-theme="light"] .stat-box,
+    body[data-theme="light"] .skin-card {
+      color: var(--ink);
+      border-color: rgba(102, 82, 163, .2);
+      background-color: rgba(255,255,255,.78);
+    }
+
+    body[data-theme="light"] .mode-tab { color: #625a78; }
+    body[data-theme="light"] .mode-tab.active {
+      color: #35205e;
+      background: linear-gradient(120deg, rgba(51, 204, 239, .2), rgba(188, 143, 255, .27), rgba(255, 140, 194, .2));
+      box-shadow: inset 0 0 0 1px rgba(114, 85, 180, .2);
+    }
+
+    body[data-theme="light"] .menu-screen,
+    body[data-theme="light"] .typing-test-screen,
+    body[data-theme="light"] .race-screen,
+    body[data-theme="light"] .game-screen {
+      background:
+        radial-gradient(ellipse at 50% 15%, rgba(166, 127, 255, .12), transparent 36rem),
+        linear-gradient(180deg, rgba(255,255,255,.42), rgba(243,239,255,.68));
+    }
+
+    body[data-theme="light"] .hero-kicker {
+      color: #7c3476;
+      border-color: rgba(213, 78, 161, .27);
+      background: linear-gradient(100deg, rgba(255, 111, 182, .15), rgba(161, 113, 255, .11));
+    }
+
+    body[data-theme="light"] h1,
+    body[data-theme="light"] .mode-heading,
+    body[data-theme="light"] .modal h2,
+    body[data-theme="light"] .feature-card strong,
+    body[data-theme="light"] .daily-copy strong,
+    body[data-theme="light"] .language-copy strong {
+      color: #241a41;
+    }
+
+    body[data-theme="light"] .hero-copy,
+    body[data-theme="light"] .mode-subtitle,
+    body[data-theme="light"] .feature-card small,
+    body[data-theme="light"] .speed-title,
+    body[data-theme="light"] .daily-copy,
+    body[data-theme="light"] .language-copy,
+    body[data-theme="light"] .typing-prompt,
+    body[data-theme="light"] .test-actions,
+    body[data-theme="light"] .race-card p,
+    body[data-theme="light"] .race-status,
+    body[data-theme="light"] .modal p,
+    body[data-theme="light"] .profile-form label,
+    body[data-theme="light"] .test-metric small,
+    body[data-theme="light"] .hud-label,
+    body[data-theme="light"] .stat-box small {
+      color: #625a78;
+    }
+
+    body[data-theme="light"] .feature-card,
+    body[data-theme="light"] .typing-test-card,
+    body[data-theme="light"] .race-card {
+      border-color: rgba(108, 80, 175, .2);
+      background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(246,242,255,.96));
+      box-shadow: 0 14px 35px rgba(83, 60, 139, .1), inset 0 1px #fff;
+    }
+
+    body[data-theme="light"] .daily-panel,
+    body[data-theme="light"] .language-panel {
+      background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(244,239,255,.94));
+      box-shadow: 0 10px 24px rgba(83, 60, 139, .08), inset 0 1px #fff;
+    }
+
+    body[data-theme="light"] .test-mode-button.selected,
+    body[data-theme="light"] .speed-chip.selected,
+    body[data-theme="light"] .level-chip.selected,
+    body[data-theme="light"] .language-chip.selected,
+    body[data-theme="light"] .race-duration-button.selected {
+      color: #2a1c4d;
+      border-color: rgba(105, 88, 191, .45);
+      background: linear-gradient(120deg, rgba(53, 205, 238, .24), rgba(183, 142, 255, .28), rgba(255, 135, 192, .24));
+    }
+
+    body[data-theme="light"] .typing-prompt .correct { color: #27657b; text-shadow: none; }
+    body[data-theme="light"] .typing-prompt .incorrect { color: #bd286d; background: rgba(255, 93, 120, .15); }
+    body[data-theme="light"] .typing-prompt .current { border-color: #7b43d8; }
+    body[data-theme="light"] .test-input,
+    body[data-theme="light"] .race-input,
+    body[data-theme="light"] .profile-input,
+    body[data-theme="light"] .type-input {
+      color: #21183c;
+      border-color: rgba(103, 82, 168, .35);
+      background: rgba(255,255,255,.95);
+      box-shadow: inset 0 1px 3px rgba(48, 34, 88, .05);
+    }
+
+    body[data-theme="light"] .test-input::placeholder,
+    body[data-theme="light"] .type-input::placeholder { color: #807794; }
+    body[data-theme="light"] .test-metric strong { color: #5540c8; }
+    body[data-theme="light"] .battle-preview {
+      border-color: rgba(126, 91, 190, .3);
+      background:
+        radial-gradient(circle at 54% 60%, rgba(71, 192, 230, .22), transparent 19rem),
+        linear-gradient(160deg, #e6deff, #dceeff);
+      box-shadow: 0 30px 70px rgba(81, 59, 130, .16), inset 0 1px #fff;
+    }
+
+    body[data-theme="light"] .hud-card,
+    body[data-theme="light"] .pause-card,
+    body[data-theme="light"] .modal {
+      color: var(--ink);
+      border-color: rgba(102, 82, 163, .24);
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 22px 65px rgba(60, 43, 105, .18);
+    }
+
+    body[data-theme="light"] .hud-value { color: #241a41; }
+    body[data-theme="light"] .level-badge { background: #fff; }
+    body[data-theme="light"] .enemy { color: #fff; }
+    body[data-theme="light"] .overlay { background: rgba(52, 36, 85, .28); }
+
+    @media (max-width: 560px) {
+      .top-actions #themeButton { width: 38px; height: 38px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
     }
@@ -1990,6 +2277,7 @@
           <span class="profile-name" id="profileName">Хэрэглэгч</span>
         </button>
         <button class="icon-button" id="statsButton" title="Статистик" aria-label="Статистик">▥</button>
+        <button class="icon-button" id="themeButton" type="button" title="Гэрэлтэй горим руу шилжих" aria-label="Гэрэлтэй горим руу шилжих">☀</button>
         <button class="icon-button" id="skinButton" title="Батартай хувирах" aria-label="Батартай хувирах">◉</button>
         <button class="icon-button" id="soundButton" title="Дуу" aria-label="Дууны тохиргоо">♪</button>
       </div>
@@ -2285,6 +2573,7 @@
 
     let selectedLevel = 1;
     let selectedSpeed = 0.72;
+    let selectedTheme = localStorage.getItem("cyrillicBattleTheme") === "light" ? "light" : "dark";
     let enemies = [];
     let spawnTimer = null;
     let raf = null;
@@ -2332,6 +2621,20 @@
     function toGermanAscii(value) {
       return [...value].map((character) => germanAsciiMap[character] || character).join("");
     }
+
+    function applyTheme(theme) {
+      const light = theme === "light";
+      document.body.dataset.theme = light ? "light" : "dark";
+      const label = light ? "Харанхуй горим руу шилжих" : "Гэрэлтэй горим руу шилжих";
+      const themeButton = document.getElementById("themeButton");
+      themeButton.textContent = light ? "☾" : "☀";
+      themeButton.title = label;
+      themeButton.setAttribute("aria-label", label);
+      document.querySelector('meta[name="theme-color"]').content = light ? "#f8f4ff" : "#0b1026";
+      localStorage.setItem("cyrillicBattleTheme", light ? "light" : "dark");
+    }
+
+    applyTheme(selectedTheme);
 
     function isGermanTextMatch(target, typed, allowGermanAscii = selectedLanguage === "de") {
       return target === typed || (allowGermanAscii && toGermanAscii(target) === typed);
@@ -2914,6 +3217,10 @@
     document.getElementById("skinButton").addEventListener("click", () => skinOverlay.classList.add("open"));
     document.getElementById("closeSkinButton").addEventListener("click", () => skinOverlay.classList.remove("open"));
     document.getElementById("statsButton").addEventListener("click", openStats);
+    document.getElementById("themeButton").addEventListener("click", () => {
+      selectedTheme = selectedTheme === "dark" ? "light" : "dark";
+      applyTheme(selectedTheme);
+    });
     document.getElementById("closeStatsButton").addEventListener("click", () => document.getElementById("statsOverlay").classList.remove("open"));
     document.getElementById("profileButton").addEventListener("click", openProfile);
     document.getElementById("closeProfileButton").addEventListener("click", () => document.getElementById("profileOverlay").classList.remove("open"));
